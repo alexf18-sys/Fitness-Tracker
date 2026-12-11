@@ -1191,7 +1191,7 @@ function drawIcon(){const c=document.createElement("canvas");c.width=c.height=25
 })();
 
 /* ---------- actions ---------- */
-let tt=null;function toast(m){$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2600)}
+let tt=null;function toast(m,ms){$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),ms||2600)}
 let tl=0,tmax=1,tid=null;
 function timer(sec){clearInterval(tid);tl=sec;tmax=sec;$("tm").classList.add("on");tick();tid=setInterval(tick,1000)}
 function tick(){$("tr").setAttribute("stroke-dashoffset",125.7*(1-Math.max(tl,0)/tmax));
@@ -1346,7 +1346,7 @@ document.addEventListener("click",ev=>{
     if(!a&&prefs.swap&&prefs.swap[o]&&!keep)Wk.sw[id][o]=o;
     saveWk();ED=null;$("swd").close();renderToday();toast((a?EX[a].n:EX[o].n)+(keep?" from now on.":" for this session."));return}
   if(d.who!=null){switchTo(+d.who);return}
-  if(d.sty){prefs.strat=d.sty;put("prefs",prefs);ED=null;renderToday();toast({lift:"Lifting: +1 set on main lifts, no cardio.",bal:"Balanced: lifting plus a 10–15 min cardio finisher.",cardio:"Cardio: fewer accessories, 20–30 min cardio block."}[d.sty]);return}
+  if(d.sty){prefs.strat=d.sty;put("prefs",prefs);ED=null;renderToday();toast({lift:"Lifting: +1 set on main lifts, no cardio.",bal:"Balanced: lifting plus a 10–15 min cardio finisher.",cardio:"Cardio: fewer accessories, 20–30 min cardio block."}[d.sty],8000);return}
   if(t.id==="sumsave"){applySum();return}
   if(t.id==="sumx"){$("sum").close();return}
   if(t.id==="swx"){$("swd").close();return}
