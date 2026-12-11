@@ -145,6 +145,11 @@ dialog.dlg::backdrop{background:#0008}
 .xl li div{flex:1;min-width:0}.xl small{display:block;color:var(--mute);font-size:13px}
 .xl button{border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;min-height:40px}
 .tag{font-style:normal;font-size:12px;font-weight:700;color:var(--brand);margin-left:2px}
+.hrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) 36px;gap:6px;margin-bottom:6px;align-items:end}
+.hrow input{font:600 15px "Instrument Sans";color:var(--ink);background:var(--tile);border:1.5px solid transparent;border-radius:10px;min-height:42px;padding:0 8px;width:100%}
+.hrow label{font-size:11px;color:var(--mute);display:block;margin-bottom:2px}.hrow b{display:block;font-size:14px;line-height:1.2;padding-bottom:10px}
+.hrow button{border:0;background:none;color:var(--mute);font-size:18px;min-height:42px}
+.xl .acts2{display:flex;gap:2px;flex:none}
 .addx{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:16px}
 .alt.sug{border-color:var(--brand)}
 .fin{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
@@ -387,6 +392,7 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 <div class="sh"><div><h2>Plan</h2><p id="plsub"></p></div></div>
 <div class="g2">
 <div class="card"><h3>This week</h3><p class="sub">Sessions in order. Missed ones move to your next gym day.</p><ul class="pl" id="plan"></ul></div>
+<div class="card"><h3>Workout history</h3><p class="sub">Every logged workout from the last 6 months. Edit fixes weights, reps or dates; Delete removes it from your charts and the leaderboard.</p><ul class="xl" id="hist"></ul><div class="row" style="margin-top:10px"><button class="sb" id="hmore" hidden>Show more</button></div></div>
 <div class="card"><h3>Program style</h3><p class="sub">How your gym days are split up. Auto picks the best fit for the number of days.</p><div class="chipsel" role="group" aria-label="Program style" id="prog" style="display:flex;flex-wrap:wrap;gap:8px"></div>
 <p class="sub" style="margin:16px 0 8px">What each number of days gets with this style:</p><div class="split" id="splits"></div></div>
 <div class="card"><h3>How to progress</h3><ul class="tips">
@@ -466,6 +472,12 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 <p class="sub" id="omsg" style="margin:10px 0 0;color:var(--red)"></p>
 <div class="acts"><button class="sb" type="button" id="ox">Cancel</button><button class="pb" type="submit">Save workout</button></div>
 <datalist id="exnames"></datalist></form></dialog>
+<dialog class="dlg" id="hed"><form id="hform"><h2 id="htitle">Edit workout</h2><p class="sub" id="hsub2" style="margin:4px 0 12px"></p>
+<div class="form"><div class="fld"><label for="h-d">Date</label><input type="date" id="h-d" required></div><div class="fld"><label for="h-min">Duration (min)</label><input id="h-min" inputmode="numeric" placeholder="Optional"></div></div>
+<h3>Exercises</h3><p class="sub" style="margin:0 0 8px">Reps per set, separated by commas, like 8, 8, 7.</p>
+<div id="hrows"></div><button class="sb" type="button" id="hadd">+ Exercise</button>
+<p class="sub" id="hmsg" style="margin:10px 0 0;color:var(--red)"></p>
+<div class="acts"><button class="sb" type="button" id="hx">Cancel</button><button class="pb" type="submit">Save changes</button></div></form></dialog>
 <dialog class="dlg" id="sum"></dialog><dialog class="dlg" id="swd"></dialog>
 <div class="timer" id="tm" role="timer"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#80808044" stroke-width="5"/><circle id="tr" cx="24" cy="24" r="20" fill="none" stroke="#4d74ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0"/></svg><div><span class="s">Rest</span><span class="t" id="tt">0:00</span></div><button id="tp">+30s</button><button class="x" id="tx">Skip</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1031,7 +1043,7 @@ drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)importHeal
 
 /* ---------- plan + profile ---------- */
 function renderPlan(){
-  const s=sched();$("plsub").textContent=s.n?snameFor(s.n)+" this week.":"No gym days picked this week.";
+  renderHist();const s=sched();$("plsub").textContent=s.n?snameFor(s.n)+" this week.":"No gym days picked this week.";
   $("plan").innerHTML=s.sp.length?[...Object.entries(Wk.done).map(([k,v])=>`<li class="dn2"><b>${SES[k].n}</b><span>${DN[dayIdx(v)]||"Done"} ✓ <button data-undo="${k}">Undo</button></span></li>`),
     ...s.rem.map(r=>{const d=Object.keys(s.map).find(k=>s.map[k]===r);return `<li><b>${SES[r].n}</b><span>${d!=null?DL[d]:"No day yet"}</span></li>`})].join(""):"<li>No gym days picked yet. Choose them on the Today tab.</li>";
   $("prog").innerHTML=Object.entries(PROGN).map(([k,v])=>`<button aria-pressed="${(prefs.prog||"auto")===k}" data-prog="${k}">${v}</button>`).join("");
@@ -1244,37 +1256,88 @@ const exByName=n=>Object.keys(EX).find(k=>EX[k].n.toLowerCase()===String(n).trim
 function oRow(){const d=document.createElement("div");d.className="orow";
   d.innerHTML=`<div><label>Exercise</label><input list="exnames" maxlength="60" data-of="n"></div><div><label>Sets</label><input inputmode="numeric" data-of="s"></div><div><label>Reps</label><input inputmode="numeric" data-of="r"></div><div><label>Weight</label><input inputmode="decimal" data-of="w"></div><button type="button" aria-label="Remove row" data-orm="1">✕</button>`;
   $("orows").append(d)}
-function openOther(){const s=sched(),id=curId(s);
+function openOther(edit){const s=sched(),id=edit?(edit.x.plan||""):curId(s);
   $("o-ty").innerHTML=Object.entries(OTY).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
   $("exnames").innerHTML=Object.values(EX).filter(e=>e.u!=="none").map(e=>`<option value="${esc(e.n)}">`).join("");
-  $("o-d").value=today;$("o-d").max=today;$("o-d").min=ymd(addD(now,-13));$("o-min").value="";$("o-note").value="";$("o-eff").value="2";$("omsg").textContent="";
-  $("orows").innerHTML="";oRow();
-  $("oplanw").hidden=!id;$("oplan").checked=false;if(id)$("oplanl").innerHTML=`Count it as this week's ${esc(SES[id].n)}<small>Marks that session done so the plan moves on. Leave unticked if it's a bonus workout.</small>`;
+  const X=edit&&edit.x,mn=X&&X.d<ymd(addD(now,-13))?X.d:ymd(addD(now,-13));
+  $("o-d").value=X?X.d:today;$("o-d").max=today;$("o-d").min=mn;$("o-min").value=X?X.min:"";$("o-note").value=X?X.note||"":"";$("o-eff").value=X?String(X.eff||2):"2";$("omsg").textContent="";
+  if(X)$("o-ty").value=X.ty;
+  $("orows").innerHTML="";if(X&&X.ex&&X.ex.length)X.ex.forEach(e=>{oRow();const r=$("orows").lastElementChild,f=(k,v)=>r.querySelector(`[data-of="${k}"]`).value=v??"";f("n",e.n);f("s",e.s);f("r",e.r);f("w",e.w)});else oRow();
+  $("owd").querySelector("h2").textContent=X?"Edit workout":"Log other workout";$("owd").dataset.edit=X?edit.k+"|"+X.id:"";
+  $("oplanw").hidden=!id;$("oplan").checked=!!(X&&X.plan);if(id)$("oplanl").innerHTML=`Count it as this week's ${esc(SES[id].n)}<small>Marks that session done so the plan moves on. Leave unticked if it's a bonus workout.</small>`;
   $("owd").dataset.ses=id||"";$("owd").showModal()}
 $("oform").addEventListener("submit",ev=>{ev.preventDefault();
   const d=$("o-d").value,mn=parseInt($("o-min").value),ty=$("o-ty").value;
-  if(!d||d>today||d<ymd(addD(now,-13))){$("omsg").textContent="Pick a date in the last 2 weeks.";return}
+  const ed=$("owd").dataset.edit;
+  if(!d||d>today||d<$("o-d").min){$("omsg").textContent="Pick a date in the last 2 weeks.";return}
   if(!(mn>0&&mn<=600)){$("omsg").textContent="Enter how many minutes it took.";return}
   const ex=[...$("orows").children].map(r=>{const g=f=>r.querySelector(`[data-of="${f}"]`).value.trim();return {n:g("n").slice(0,60),s:parseInt(g("s"))||null,r:parseInt(g("r"))||null,w:parseFloat(g("w"))||null}}).filter(x=>x.n);
-  const k=wkOf(d),doc=k===wkKey?Wk:(WKS[k]||{days:[0,0,0,0,0,0,0],done:{},t:60}),xid="x"+Date.now().toString(36);
+  if(ed){const [ok,oid]=ed.split("|");delWorkout("x",ok,oid,true)}
+  const k=wkOf(d),doc=k===wkKey?Wk:(WKS[k]||{days:[0,0,0,0,0,0,0],done:{},t:60}),xid=ed?ed.split("|")[1]:"x"+Date.now().toString(36);
   const item={id:xid,d,ty,min:mn,eff:+$("o-eff").value,note:$("o-note").value.trim().slice(0,140),ex};
-  const ses=$("owd").dataset.ses;if($("oplan").checked&&ses&&k===wkKey){item.plan=ses;doc.done={...doc.done,[ses]:d}}
+  const ses=$("owd").dataset.ses;if($("oplan").checked&&ses&&(k===wkKey||ed)){item.plan=ses;doc.done={...doc.done,[ses]:d}}
   doc.x=[...(doc.x||[]),item];
   const lw={},lr={};ex.forEach(x=>{const id=exByName(x.n);if(!id)return;if(x.w!=null&&EX[id].u!=="none"&&EX[id].u!=="bodyweight")lw[id]=x.w;if(x.r&&x.s)lr[id]=Array(Math.min(x.s,10)).fill(x.r)});
   if(Object.keys(lw).length||Object.keys(lr).length)doc.log={...(doc.log||{}),[xid]:{d,w:lw,r:lr,...(OCARD.has(ty)?{c:mn}:{})}};
   else if(OCARD.has(ty))doc.log={...(doc.log||{}),[xid]:{d,w:{},r:{},c:mn}};
   if(k===wkKey){Wk=doc;saveWk()}else{WKS[k]=doc;put("wk-"+k,doc)}
-  $("owd").close();renderToday();toast(OTY[ty]+" logged.")});
+  $("owd").close();renderToday();if(tab==="plan")renderPlan();toast(OTY[ty]+(ed?" updated.":" logged."))});
 $("oadd").addEventListener("click",oRow);
 $("ox").addEventListener("click",()=>$("owd").close());
 $("orows").addEventListener("click",ev=>{const b=ev.target.closest("[data-orm]");if(b){b.parentElement.remove();if(!$("orows").children.length)oRow()}});
 function renderOther(){const items=[];Object.keys(WKS).concat([wkKey]).filter((k,i,a)=>a.indexOf(k)===i&&k>=ymd(addD(mon,-7))).forEach(k=>((k===wkKey?Wk:WKS[k]).x||[]).forEach(x=>items.push([k,x])));
   items.sort((a,b)=>a[1].d<b[1].d?1:-1);
-  $("xlist").innerHTML=items.length?`<div class="card" style="margin-top:16px"><h3>Other workouts</h3><p class="sub" style="margin:0">Last two weeks, off the plan</p><ul class="xl">${items.map(([k,x])=>`<li><div><b>${esc(OTY[x.ty]||"Workout")}</b> · ${esc(x.min)} min · ${["","easy","moderate","hard"][x.eff]||""}<small>${esc(fmtD(pd(x.d)))}${x.plan?" · counted as "+esc((SES[x.plan]||{}).n||""):""}${x.note?" · "+esc(x.note):""}${x.ex&&x.ex.length?" · "+x.ex.map(e=>esc(e.n)+(e.s&&e.r?" "+e.s+"×"+e.r:"")+(e.w?" @ "+e.w:"")).join(", "):""}</small></div><button data-delx="${esc(x.id)}" data-wk="${k}" aria-label="Delete this workout">Delete</button></li>`).join("")}</ul></div>`:""}
+  $("xlist").innerHTML=items.length?`<div class="card" style="margin-top:16px"><h3>Other workouts</h3><p class="sub" style="margin:0">Last two weeks, off the plan</p><ul class="xl">${items.map(([k,x])=>`<li><div><b>${esc(OTY[x.ty]||"Workout")}</b> · ${esc(x.min)} min · ${["","easy","moderate","hard"][x.eff]||""}<small>${esc(fmtD(pd(x.d)))}${x.plan?" · counted as "+esc((SES[x.plan]||{}).n||""):""}${x.note?" · "+esc(x.note):""}${x.ex&&x.ex.length?" · "+x.ex.map(e=>esc(e.n)+(e.s&&e.r?" "+e.s+"×"+e.r:"")+(e.w?" @ "+e.w:"")).join(", "):""}</small></div><span class="acts2"><button data-edx="${esc(x.id)}" data-wk="${k}">Edit</button><button data-delx="${esc(x.id)}" data-wk="${k}" aria-label="Delete this workout">Delete</button></span></li>`).join("")}</ul></div>`:""}
 function openAnySes(){const groups=[["Full body",["F1","F2","F3"]],["Upper body",["A","C","PA","PB","PL","PM","AR"]],["Lower body",["B","D","LG","LG2"]],["Easy day",["RC"]]];
   $("swd").innerHTML=`<h2>Train something else</h2><p class="sub" style="margin:4px 0 0">Pick any session for today. Your plan for the rest of the week stays as it is.</p>
 ${groups.map(([g,ids])=>`<h3>${g}</h3>${ids.map(k=>`<button class="alt" data-pick="${k}"><b>${esc(SES[k].n)}</b><small>${esc(SES[k].t)} · ${SES[k].x.map(e=>EX[e].n).slice(0,4).join(", ")}…</small></button>`).join("")}`).join("")}
 <div class="acts"><button class="sb" id="swx">Cancel</button></div>`;$("swd").showModal()}
+/* ---------- workout history: edit and delete ---------- */
+let histN=20;
+function confirmDel(b){if(b.dataset.sure)return false;b.dataset.sure=1;b.textContent="Tap again to delete";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Delete"}},4000);return true}
+function wdoc(k){return k===wkKey?Wk:WKS[k]}
+function saveDoc(k){if(k===wkKey)saveWk();else{put("wk-"+k,WKS[k]);pubBoard()}}
+function delWorkout(kind,k,id,quiet){const doc=wdoc(k);if(!doc)return;
+  if(kind==="x"){const x=(doc.x||[]).find(z=>z.id===id);if(!x)return;doc.x=doc.x.filter(z=>z.id!==id);if(doc.log)delete doc.log[id];if(x.plan&&doc.done&&doc.done[x.plan]===x.d)delete doc.done[x.plan]}
+  else{const dd=(doc.done||{})[id];if(doc.done)delete doc.done[id];if(doc.log)delete doc.log[id];if(dd&&S[dd+"-"+id]){delete S[dd+"-"+id];ls.set("s",S)}}
+  if(quiet)return;saveDoc(k);renderToday();if(tab==="plan")renderPlan();toast("Workout deleted.")}
+function histItems(){const out=[];Object.keys(WKS).concat([wkKey]).filter((k,i,a)=>a.indexOf(k)===i).forEach(k=>{const doc=wdoc(k);if(!doc)return;
+  const xp=new Set((doc.x||[]).filter(x=>x.plan).map(x=>x.plan+"|"+x.d));
+  Object.entries(doc.done||{}).forEach(([id,d])=>{if(!SES[id]||xp.has(id+"|"+d))return;out.push({kind:"p",k,id,d,log:(doc.log||{})[id]||{}})});
+  (doc.x||[]).forEach(x=>out.push({kind:"x",k,id:x.id,d:x.d,x}))});
+  return out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
+function renderHist(){const all=histItems(),items=all.slice(0,histN);
+  $("hist").innerHTML=items.length?items.map(h=>{let t,sub;
+    if(h.kind==="p"){const l=h.log,ids=[...new Set([...Object.keys(l.w||{}),...Object.keys(l.r||{})])].filter(e=>EX[e]);t=SES[h.id].n;
+      sub=[l.min?l.min+" min":"",...ids.slice(0,3).map(e=>EX[e].n.replace(/^(Barbell|Conventional|Seated|Standing) (.)/,(_,a,b)=>b.toUpperCase())+((l.w||{})[e]!=null?" "+l.w[e]:"")+((l.r||{})[e]?" × "+l.r[e].join(","):"")),ids.length>3?"+"+(ids.length-3)+" more":""].filter(Boolean).join(" · ")}
+    else{const x=h.x;t=(OTY[x.ty]||"Workout")+" (off plan)";sub=[x.min+" min",x.plan?"counted as "+((SES[x.plan]||{}).n||""):"",x.note||"",(x.ex||[]).map(e=>e.n).join(", ")].filter(Boolean).join(" · ")}
+    return `<li><div><b>${esc(fmtD(pd(h.d)))}</b> · ${esc(t)}<small>${esc(sub||"No details logged")}</small></div><span class="acts2"><button data-ed${h.kind}="${esc(h.id)}" data-wk="${h.k}">Edit</button><button data-del${h.kind}="${esc(h.id)}" data-wk="${h.k}">Delete</button></span></li>`}).join(""):`<li><div>No workouts logged yet. Finish one on the Today tab.</div></li>`;
+  $("hmore").hidden=all.length<=histN}
+function hRow(id,name,w,r){const d=document.createElement("div");d.className="hrow";d.dataset.ex=id||"";
+  d.innerHTML=id?`<div><label>Exercise</label><b></b></div>`:`<div><label>Exercise</label><input list="exnames" data-hf="n" maxlength="60"></div>`;
+  d.innerHTML+=`<div><label>Weight</label><input inputmode="decimal" data-hf="w"></div><div><label>Reps per set</label><input data-hf="r" placeholder="8, 8, 8"></div><button type="button" aria-label="Remove exercise" data-hrm="1">✕</button>`;
+  if(id)d.querySelector("b").textContent=name;d.querySelector('[data-hf="w"]').value=w??"";d.querySelector('[data-hf="r"]').value=r?r.join(", "):"";
+  if(id&&(EX[id].u==="none"||EX[id].u==="bodyweight"))d.querySelector('[data-hf="w"]').disabled=true;$("hrows").append(d)}
+function openHist(k,id){const doc=wdoc(k);if(!doc||!(doc.done||{})[id])return;const l=(doc.log||{})[id]||{},d=doc.done[id];
+  $("exnames").innerHTML=Object.values(EX).filter(e=>e.u!=="none").map(e=>`<option value="${esc(e.n)}">`).join("");
+  $("htitle").textContent="Edit "+SES[id].n;$("hsub2").textContent="Logged "+fmtD(pd(d))+". Changes update your charts, suggestions and the leaderboard.";
+  $("h-d").value=d;$("h-d").min=k;const end=ymd(addD(pd(k),6));$("h-d").max=end<today?end:today;$("h-min").value=l.min||"";$("hmsg").textContent="";
+  $("hrows").innerHTML="";[...new Set([...Object.keys(l.w||{}),...Object.keys(l.r||{})])].filter(e=>EX[e]).forEach(e=>hRow(e,EX[e].n,(l.w||{})[e],(l.r||{})[e]));
+  if(!$("hrows").children.length)hRow();$("hed").dataset.k=k;$("hed").dataset.id=id;$("hed").showModal()}
+$("hadd").addEventListener("click",()=>hRow());
+$("hx").addEventListener("click",()=>$("hed").close());
+$("hrows").addEventListener("click",ev=>{const b=ev.target.closest("[data-hrm]");if(b)b.parentElement.remove()});
+$("hform").addEventListener("submit",ev=>{ev.preventDefault();const k=$("hed").dataset.k,id=$("hed").dataset.id,doc=wdoc(k);if(!doc)return;
+  const d=$("h-d").value;if(!d||d<$("h-d").min||d>$("h-d").max){$("hmsg").textContent="Pick a date in the same week, up to today.";return}
+  const w={},r={};let bad=false;
+  [...$("hrows").children].forEach(row=>{let ex=row.dataset.ex;if(!ex){const n=(row.querySelector('[data-hf="n"]')||{}).value||"";if(!n.trim())return;ex=exByName(n);if(!ex){bad=n;return}}
+    const wv=parseFloat(row.querySelector('[data-hf="w"]').value),rv=row.querySelector('[data-hf="r"]').value.split(/[^0-9]+/).map(Number).filter(v=>v>0&&v<100).slice(0,10);
+    const u=EX[ex].u;if(!isNaN(wv)&&wv>=0&&u!=="none"&&u!=="bodyweight")w[ex]=wv;if(rv.length)r[ex]=rv});
+  if(bad){$("hmsg").textContent=`"${bad}" isn't in the exercise list. Pick a name from the suggestions.`;return}
+  const mn=parseInt($("h-min").value),old=(doc.log||{})[id]||{},od=doc.done[id];
+  doc.done={...doc.done,[id]:d};doc.log={...(doc.log||{}),[id]:{...old,d,w,r,...(mn>0?{min:mn}:{})}};if(!(mn>0))delete doc.log[id].min;
+  if(od!==d&&S[od+"-"+id]){S[d+"-"+id]=S[od+"-"+id];delete S[od+"-"+id];ls.set("s",S)}
+  saveDoc(k);$("hed").close();renderToday();renderPlan();toast(SES[id].n+" updated.")});
 function openAdd(id){const has=new Set(list(id).flatMap(e=>[e.id,e.o])),sug=extraFor(id).filter(k=>!has.has(k));
   const rest=Object.keys(EX).filter(k=>!has.has(k)&&!sug.includes(k)&&k!=="mob").sort((a,b)=>EX[a].n.localeCompare(EX[b].n));
   const btn=(k,c)=>`<button class="alt${c?" sug":""}" data-add="${k}"><b>${esc(EX[k].n)}</b><small>${esc(EX[k].m)} · ${EX[k].s} × ${esc(EX[k].r)}</small></button>`;
@@ -1328,9 +1391,11 @@ document.addEventListener("click",ev=>{
   if(d.sw&&id){openSwap(id,d.sw);return}
   if(d.addex&&id){openAdd(id);return}
   if(t.id==="logx"){if(demo){toast("Turn off sample data to log your own.");return}openOther();return}
-  if(d.delx){const k=d.wk,doc=k===wkKey?Wk:WKS[k];if(!doc)return;const x=(doc.x||[]).find(z=>z.id===d.delx);if(!x)return;
-    doc.x=doc.x.filter(z=>z.id!==d.delx);if(doc.log)delete doc.log[x.id];if(x.plan&&doc.done&&doc.done[x.plan]===x.d)delete doc.done[x.plan];
-    if(k===wkKey)saveWk();else put("wk-"+k,doc);renderToday();toast("Workout deleted.");return}
+  if(d.delx){if(confirmDel(t))return;delWorkout("x",d.wk,d.delx);return}
+  if(d.delp){if(confirmDel(t))return;delWorkout("p",d.wk,d.delp);return}
+  if(d.edx){const doc=d.wk===wkKey?Wk:WKS[d.wk],x=doc&&(doc.x||[]).find(z=>z.id===d.edx);if(x)openOther({k:d.wk,x});return}
+  if(d.edp){openHist(d.wk,d.edp);return}
+  if(t.id==="hmore"){histN+=20;renderHist();return}
   if(d.add&&id&&EX[d.add]){const all=$("addall").checked;
     if(all){prefs.add={...(prefs.add||{})};prefs.add[id]=[...new Set([...(prefs.add[id]||[]),d.add])];put("prefs",prefs)}
     else{Wk.add={...(Wk.add||{})};Wk.add[id]=[...new Set([...(Wk.add[id]||[]),d.add])];saveWk()}
