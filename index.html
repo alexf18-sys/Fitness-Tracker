@@ -136,6 +136,8 @@ dialog.dlg::backdrop{background:#0008}
 .alt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:transparent;border-radius:14px;padding:12px 14px;margin-top:8px;color:var(--ink)}
 .alt:hover{border-color:var(--brand)}
 .alt b{display:block;font-size:16px}.alt small{color:var(--mute);font-size:13px}
+.addx{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:16px}
+.alt.sug{border-color:var(--brand)}
 .fin{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
 .fin p{margin:0;color:var(--mute);font-size:15px}
 /* stats + charts */
@@ -232,6 +234,7 @@ dialog.dlg::backdrop{background:#0008}
 .sees summary{cursor:pointer;font-weight:600;color:var(--brand);min-height:36px;display:flex;align-items:center}
 claude-share,claude-comment{--claude-color:#fff;--claude-background:#ffffff1f;--claude-radius:10px}
 [hidden]{display:none!important}
+@media(max-width:520px){.seg .u{display:none}#time::before{content:"Min";align-self:center;font-size:13px;font-weight:600;opacity:.75;padding:0 6px 0 8px}}
 .ab-r{display:flex;align-items:center;gap:8px}
 .lb{margin-bottom:16px}
 .lbh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
@@ -644,8 +647,16 @@ function list(id){
   if(T<60)cardio=st==="cardio"?cardio.map(e=>({...e,r:T===45?"15 min":"10 min"})):[];
   if(st==="cardio")while(L.length>3&&mins(L.concat(cardio))>T+5)L=L.slice(0,-1);
   if(st==="cardio"&&cardio.length){const over=mins(L.concat(cardio))-T;if(over>0)cardio=[{...cardio[0],r:Math.max(10,Math.round((parseInt(cardio[0].r)-over)/5)*5)+" min"}]}
+  const has=new Set(x.flatMap(e=>[e.id,e.o]));
+  const alts=new Set(x.flatMap(e=>ALT[e.o]||[]));
+  if(T>60)extraFor(id).filter(k=>!has.has(k)&&!alts.has(k)).slice(0,T>=90?4:2).forEach(k=>{has.add(k);L.push({...EX[k],id:k,o:k,extra:1})});
+  addedFor(id).filter(k=>EX[k]&&!has.has(k)).forEach(k=>{has.add(k);(EX[k].u==="none"?cardio:L).push({...EX[k],id:k,o:k,added:1})});
   return L.concat(cardio);
 }
+/* Extra exercises for longer sessions, matched to the day's focus */
+const XU=["dblat","hamc","cfly","ohte","rpec","cabc","dbrow"],XL=["lext","llc","calf","lunge","acm","bext","scalf"],XF=["dblat","lext","hamc","llc","cfly","calf","acm"];
+const extraFor=id=>/^(B|D|LG|LG2)$/.test(id)?XL:/^F/.test(id)?XF:XU;
+const addedFor=id=>[...new Set([...((prefs.add||{})[id]||[]),...(((Wk.add||{})[id])||[])])];
 const r5=v=>Math.max(5,Math.round(v/5)*5);
 const baseW=e=>{const f=prefs.wf;if(!e.w||!f||f===1)return e.w;return e.u==="lb assist"?Math.min(r5(e.w/f),150):Math.max(/Barbell|Olympic bar|trap bar/i.test(e.n+e.m)?45:5,r5(e.w*f))};
 const wOf=e=>W[e.id]??baseW(e),chk=(id,e)=>((S[key(id)]||{})[e.id]||[]).slice(0,e.s);
@@ -707,7 +718,7 @@ function renderToday(){
   else if(s.missed.length)al=`<div class="alert"><p>Missed ${s.missed.map(i=>DN[i]).join(", ")}. Those sessions moved to your next gym days.</p></div>`;
   $("alert").innerHTML=al;
   $("sty").innerHTML=[["lift","Lifting"],["bal","Balanced"],["cardio","Cardio"]].map(([v,l])=>`<button aria-pressed="${(prefs.strat||"bal")===v}" data-sty="${v}">${l}</button>`).join("");
-  $("time").innerHTML=[30,45,60].map(t=>`<button aria-pressed="${(Wk.t||60)===t}" data-t="${t}">${t===60?"60+":t} min</button>`).join("");
+  $("time").innerHTML=[30,45,60,75,90].map(t=>`<button aria-pressed="${(Wk.t||60)===t}" data-t="${t}" aria-label="${t} minutes">${t}<span class="u"> min</span></button>`).join("");
   $("usual").hidden=!Wk.edited||JSON.stringify(Wk.days.map(Number))===JSON.stringify(prefs.days.map(Number));
   $("skip").hidden=!(Wk.days[ti]&&!s.dd.has(ti));
   const opts=s.rem.length?s.rem:s.sp;
@@ -727,13 +738,13 @@ function renderToday(){
   $("ttl").textContent=SES[id].n;
   $("hsub").textContent=SES[id].t+", "+x.length+" exercises, about "+mins(x)+" min";
   $("plate").innerHTML=plateSvg(dn,tot,"sets done");
-  $("smeta").textContent=(Wk.t<60?Wk.t+"-minute version: main lifts only. ":"")+"Warm up with 5 min of easy cardio and 1–2 light sets.";
+  $("smeta").textContent=(Wk.t<60?Wk.t+"-minute version: main lifts only. ":Wk.t>60?Wk.t+"-minute version: extra accessory work added. ":"")+"Warm up with 5 min of easy cardio and 1–2 light sets.";
   $("pb").style.width=(tot?dn/tot*100:0)+"%";
   $("list").innerHTML=`<div class="grid">${x.map(e=>{
     const c=chk(id,e),k=c.filter(Boolean).length,u=e.u||"lb",noW=u==="none"||u==="bodyweight";
     return `<article class="ex${k===e.s?" done":""}">
 <div class="top"><div class="fig"><svg viewBox="0 0 120 80" role="img" aria-label="Drawing of ${e.n}">${FIG[F[e.id]]||""}</svg><span class="ck" aria-hidden="true">✓</span></div>
-<div><h3>${e.n}</h3><div class="mach">${e.m}</div><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+" proper form")}" target="_blank" rel="noopener">Watch form video ↗</a>${ALT[e.o]||e.o!==e.id?`<button class="swb" data-sw="${e.o}">Swap ⇄</button>`:""}</div></div>
+<div><h3>${e.n}</h3><div class="mach">${e.m}</div><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+" proper form")}" target="_blank" rel="noopener">Watch form video ↗</a>${e.added?`<button class="swb" data-rmadd="${e.id}">Remove ✕</button>`:!e.extra&&(ALT[e.o]||e.o!==e.id)?`<button class="swb" data-sw="${e.o}">Swap ⇄</button>`:""}</div></div>
 <div class="chips"><span class="chip"><b>${e.s} × ${e.r}</b>${/^[0-9–]+$/.test(e.r)?"reps":""}</span>
 ${noW?(u==="bodyweight"?`<span class="chip"><b>Bodyweight</b></span>`:""):`<span class="wt"><button data-d="${e.id}" data-v="-1" aria-label="Less weight">−</button><input inputmode="decimal" id="w-${e.id}" data-w="${e.id}" value="${wOf(e)}" aria-label="${e.n} weight"><span>${u}</span><button data-d="${e.id}" data-v="1" aria-label="More weight">+</button></span>`}
 ${e.rest?`<button class="rest" data-r="${e.rest}">⏱ Rest ${fmt(e.rest)}</button>`:""}</div>
@@ -741,6 +752,7 @@ ${lastLine(e)}<div class="sets">${Array.from({length:e.s},(_,i)=>{const lab=e.s>
   return `<button class="set${ed?" ed":""}" aria-pressed="${!!c[i]}" data-e="${e.id}" data-i="${i}"${isN(c[i])?` aria-label="${lab}: ${c[i]} reps. Tap to edit"`:""}>${isN(c[i])?`<small>${lab}</small><b>${c[i]}</b>`:lab}</button>`}).join("")}</div>
 ${ED&&ED.e===e.id&&isN(c[ED.i])?`<div class="rep"><span>Set ${ED.i+1} reps</span><span class="wt"><button data-rp="-1" aria-label="One less rep">−</button><b aria-live="polite">${c[ED.i]}</b><button data-rp="1" aria-label="One more rep">+</button></span><button class="lnk" data-rm="1">Remove set</button><button class="sb" data-rp="0">OK</button></div>`:""}
 </article>`}).join("")}</div>
+<div class="addx"><button class="sb" data-addex="1">+ Add exercise</button><span class="sub" style="margin:0">Want more? Pick 75 or 90 min above, or add any exercise.</span></div>
 <div class="fin card"><p>${dn===tot?"Every set checked. Log it to update your week and your strength chart.":dn+" of "+tot+" sets done. You can finish early if you're short on time."}</p><button class="pb" id="finish">Finish workout</button></div>`;
 }
 
@@ -1181,6 +1193,14 @@ ${o.best.length?`<h3>New bests</h3><ul class="dl">${o.best.map(b=>`<li>🏆 <spa
 <div class="acts">${o.sug.length?`<button class="sb" id="sumx">Not now</button><button class="pb" id="sumsave">Save new weights</button>`:`<button class="pb" id="sumx">Done</button>`}</div>`;
   $("sum").showModal()}
 function applySum(){const ch=SUG.filter((x,i)=>$("sg"+i).checked);ch.forEach(x=>W[x.id]=x.to);if(ch.length)saveW();$("sum").close();renderToday();toast(ch.length?ch.length+" weight"+(ch.length>1?"s":"")+" updated for next time.":"Weights unchanged.")}
+function openAdd(id){const has=new Set(list(id).flatMap(e=>[e.id,e.o])),sug=extraFor(id).filter(k=>!has.has(k));
+  const rest=Object.keys(EX).filter(k=>!has.has(k)&&!sug.includes(k)&&k!=="mob").sort((a,b)=>EX[a].n.localeCompare(EX[b].n));
+  const btn=(k,c)=>`<button class="alt${c?" sug":""}" data-add="${k}"><b>${esc(EX[k].n)}</b><small>${esc(EX[k].m)} · ${EX[k].s} × ${esc(EX[k].r)}</small></button>`;
+  $("swd").innerHTML=`<h2>Add exercise</h2><p class="sub" style="margin:4px 0 0">Adds to ${esc(SES[id].n)}. It goes before the cardio.</p>
+<label class="dl" style="margin-top:12px;display:flex"><input type="checkbox" id="addall"><span>Add it every time I do ${esc(SES[id].n)}<small>Otherwise it's for this week's session only</small></span></label>
+${sug.length?`<h3>Good fits for today</h3>${sug.map(k=>btn(k,1)).join("")}`:""}<h3>All exercises</h3>${rest.map(k=>btn(k)).join("")}
+<div class="acts"><button class="sb" id="swx">Cancel</button></div>`;
+  $("swd").showModal()}
 function openSwap(id,o){const cur=list(id).find(e=>e.o===o),inS=new Set(list(id).map(e=>e.id));
   const opts=[o,...(ALT[o]||[])].filter(a=>a===cur.id||!inS.has(a)||a===o).filter(a=>a!==cur.id);
   $("swd").innerHTML=`<h2>Swap exercise</h2><p class="sub" style="margin:4px 0 0">Now: <b>${esc(cur.n)}</b>. Pick an alternative if the machine is taken or something doesn't feel right.</p>
@@ -1222,6 +1242,15 @@ document.addEventListener("click",ev=>{
     if(d.rm)c[ED.i]=false;else if(+d.rp)c[ED.i]=Math.max(0,Math.min(99,c[ED.i]+ +d.rp));
     S[k][ED.e]=c;if(d.rm||d.rp==="0")ED=null;renderToday();saveS(id);return}
   if(d.sw&&id){openSwap(id,d.sw);return}
+  if(d.addex&&id){openAdd(id);return}
+  if(d.add&&id&&EX[d.add]){const all=$("addall").checked;
+    if(all){prefs.add={...(prefs.add||{})};prefs.add[id]=[...new Set([...(prefs.add[id]||[]),d.add])];put("prefs",prefs)}
+    else{Wk.add={...(Wk.add||{})};Wk.add[id]=[...new Set([...(Wk.add[id]||[]),d.add])];saveWk()}
+    $("swd").close();renderToday();toast(EX[d.add].n+" added"+(all?" to every "+SES[id].n+".":" for this session."));return}
+  if(d.rmadd&&id){const k=d.rmadd;let any=false;
+    if(Wk.add&&Wk.add[id]&&Wk.add[id].includes(k)){Wk.add={...Wk.add,[id]:Wk.add[id].filter(x=>x!==k)};saveWk();any=true}
+    if(prefs.add&&prefs.add[id]&&prefs.add[id].includes(k)){prefs.add={...prefs.add,[id]:prefs.add[id].filter(x=>x!==k)};put("prefs",prefs);any=true}
+    if(any){ED=null;renderToday();toast(EX[k].n+" removed.")}return}
   if(d.alt&&id){const o=d.o,keep=$("swall").checked,a=d.alt===o?null:d.alt;
     Wk.sw=Wk.sw||{};Wk.sw[id]={...(Wk.sw[id]||{})};delete Wk.sw[id][o];
     if(keep){prefs.swap={...(prefs.swap||{})};if(a)prefs.swap[o]=a;else delete prefs.swap[o];put("prefs",prefs)}
