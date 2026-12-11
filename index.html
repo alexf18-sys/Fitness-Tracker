@@ -144,6 +144,7 @@ dialog.dlg::backdrop{background:#0008}
 .xl li{display:flex;gap:12px;align-items:center;background:var(--tile);border-radius:14px;padding:10px 14px}
 .xl li div{flex:1;min-width:0}.xl small{display:block;color:var(--mute);font-size:13px}
 .xl button{border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;min-height:40px}
+.tag{font-style:normal;font-size:12px;font-weight:700;color:var(--brand);margin-left:2px}
 .addx{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:16px}
 .alt.sug{border-color:var(--brand)}
 .fin{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
@@ -675,10 +676,13 @@ function list(id){
   if(st==="lift")cardio=[];
   if(st==="cardio"){const c=/^(B|D|LG|LG2|F1|F2)$/.test(id)?"zone2":"hiit";cardio=[{...EX[c],id:c,o:c}]}
   let L=lift;
+  if(st==="lift")L=L.map(e=>MAIN.includes(e.o)?{...e,s:Math.min(5,e.s+1),more:1}:e);
+  if(st==="bal"&&!cardio.length)cardio=[{...EX.bikeA,id:"bikeA",o:"bikeA",r:"10 min"}];
   if(T===45)L=L.slice(0,6);
   if(T===30)L=L.slice(0,4).map(e=>({...e,s:Math.min(e.s,3)}));
   if(T<60)cardio=st==="cardio"?cardio.map(e=>({...e,r:T===45?"15 min":"10 min"})):[];
   if(st==="cardio")while(L.length>3&&mins(L.concat(cardio))>T+5)L=L.slice(0,-1);
+  if(st==="lift")while(L.length>4&&mins(L)>T+5)L=L.slice(0,-1);
   if(st==="cardio"&&cardio.length){const over=mins(L.concat(cardio))-T;if(over>0)cardio=[{...cardio[0],r:Math.max(10,Math.round((parseInt(cardio[0].r)-over)/5)*5)+" min"}]}
   const has=new Set(x.flatMap(e=>[e.id,e.o]));
   const alts=new Set(x.flatMap(e=>ALT[e.o]||[]));
@@ -773,14 +777,14 @@ function renderToday(){
   $("ttl").textContent=SES[id].n;
   $("hsub").textContent=SES[id].t+", "+x.length+" exercises, about "+mins(x)+" min";
   $("plate").innerHTML=plateSvg(dn,tot,"sets done");
-  $("smeta").textContent=(Wk.t<60?Wk.t+"-minute version: main lifts only. ":Wk.t>60?Wk.t+"-minute version: extra accessory work added. ":"")+"Warm up with 5 min of easy cardio and 1–2 light sets.";
+  $("smeta").textContent=(Wk.t<60?Wk.t+"-minute version: main lifts only. ":Wk.t>60?Wk.t+"-minute version: extra accessory work added. ":"")+{lift:"Lifting style: an extra set on the main lifts, no cardio. ",bal:"Balanced style: lifting plus a short cardio finisher. ",cardio:"Cardio style: fewer accessories and a 20–30 min cardio block. "}[prefs.strat||"bal"]+"Warm up with 5 min of easy cardio and 1–2 light sets.";
   $("pb").style.width=(tot?dn/tot*100:0)+"%";
   $("list").innerHTML=`<div class="grid">${x.map(e=>{
     const c=chk(id,e),k=c.filter(Boolean).length,u=e.u||"lb",noW=u==="none"||u==="bodyweight";
     return `<article class="ex${k===e.s?" done":""}">
 <div class="top"><div class="fig"><svg viewBox="0 0 120 80" role="img" aria-label="Drawing of ${e.n}">${FIG[F[e.id]]||""}</svg><span class="ck" aria-hidden="true">✓</span></div>
 <div><h3>${e.n}</h3><div class="mach">${e.m}</div><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+" proper form")}" target="_blank" rel="noopener">Watch form video ↗</a>${e.added?`<button class="swb" data-rmadd="${e.id}">Remove ✕</button>`:!e.extra&&(ALT[e.o]||e.o!==e.id)?`<button class="swb" data-sw="${e.o}">Swap ⇄</button>`:""}</div></div>
-<div class="chips"><span class="chip"><b>${e.s} × ${e.r}</b>${/^[0-9–]+$/.test(e.r)?"reps":""}</span>
+<div class="chips"><span class="chip"><b>${e.s} × ${e.r}</b>${/^[0-9–]+$/.test(e.r)?"reps":""}${e.more?`<em class="tag">+1 set</em>`:""}</span>
 ${noW?(u==="bodyweight"?`<span class="chip"><b>Bodyweight</b></span>`:""):`<span class="wt"><button data-d="${e.id}" data-v="-1" aria-label="Less weight">−</button><input inputmode="decimal" id="w-${e.id}" data-w="${e.id}" value="${wOf(e)}" aria-label="${e.n} weight"><span>${u}</span><button data-d="${e.id}" data-v="1" aria-label="More weight">+</button></span>`}
 ${e.rest?`<button class="rest" data-r="${e.rest}">⏱ Rest ${fmt(e.rest)}</button>`:""}</div>
 ${lastLine(e)}<div class="sets">${Array.from({length:e.s},(_,i)=>{const lab=e.s>1?"Set "+(i+1):"Done",ed=ED&&ED.e===e.id&&ED.i===i;
@@ -1081,7 +1085,7 @@ function nearVal(pts,daysAgo){const t=addD(now,-daysAgo);let b=null;pts.forEach(
 function coachContext(){
   const L=[],s=sched(),id=curId(s);
   L.push(`Today is ${DL[ti]}, ${today}.`+(demo?" IMPORTANT: the app is showing SAMPLE data, not the user's real data. Say so if relevant.":""));
-  L.push(`Name: ${PROF.list[PROF.cur].n}. Profile: ${(SEXN[prefs.sex]||"sex not set").toLowerCase()}, height ${prefs.h||"not set"} in${prefs.age?", age "+prefs.age:""}, ${LVLN[prefs.lvl]||"intermediate"} lifter, trains at ${prefs.gym?"a commercial gym ("+prefs.gym+")":"a commercial gym"} with machines, cables and free weights. Goal: ${GOALN[prefs.goal]||GOALN.recomp}. Program style: ${PROGN[prefs.prog||"auto"]}. Training style: ${{lift:"lifting first, cardio kept minimal",bal:"balanced lifting with short cardio finishers",cardio:"cardio heavy (20-30 min cardio block each session, slightly fewer accessories)"}[prefs.strat||"bal"]}. Goal weight ${prefs.gw||"not set"} lb; goal waist ${prefs.gwa||"not set"} in. Daily targets: ${prefs.pr} g protein, ${prefs.st} steps, ${prefs.sl} h sleep.`);
+  L.push(`Name: ${PROF.list[PROF.cur].n}. Profile: ${(SEXN[prefs.sex]||"sex not set").toLowerCase()}, height ${prefs.h||"not set"} in${prefs.age?", age "+prefs.age:""}, ${LVLN[prefs.lvl]||"intermediate"} lifter, trains at ${prefs.gym?"a commercial gym ("+prefs.gym+")":"a commercial gym"} with machines, cables and free weights. Goal: ${GOALN[prefs.goal]||GOALN.recomp}. Program style: ${PROGN[prefs.prog||"auto"]}. Training style: ${{lift:"lifting first (+1 set on main compound lifts, no cardio)",bal:"balanced lifting with short cardio finishers",cardio:"cardio heavy (20-30 min cardio block each session, slightly fewer accessories)"}[prefs.strat||"bal"]}. Goal weight ${prefs.gw||"not set"} lb; goal waist ${prefs.gwa||"not set"} in. Daily targets: ${prefs.pr} g protein, ${prefs.st} steps, ${prefs.sl} h sleep.`);
   const doneTxt=Object.entries(Wk.done).map(([k,v])=>`${SES[k].n} (${DN[dayIdx(v)]||v})`).join(", ")||"none";
   const remTxt=s.rem.map(r=>{const d=Object.keys(s.map).find(k=>s.map[k]===r);return SES[r].n+" ("+(d!=null?DN[d]:"no day yet")+")"}).join(", ")||"none";
   L.push(`This week: ${s.n} gym days picked (${snameFor(s.n)||"no plan"}). Done: ${doneTxt}. Remaining: ${remTxt}. Missed days: ${s.missed.map(i=>DN[i]).join(", ")||"none"}. Session length setting: ${Wk.t||60} min.`);
@@ -1342,7 +1346,7 @@ document.addEventListener("click",ev=>{
     if(!a&&prefs.swap&&prefs.swap[o]&&!keep)Wk.sw[id][o]=o;
     saveWk();ED=null;$("swd").close();renderToday();toast((a?EX[a].n:EX[o].n)+(keep?" from now on.":" for this session."));return}
   if(d.who!=null){switchTo(+d.who);return}
-  if(d.sty){prefs.strat=d.sty;put("prefs",prefs);ED=null;renderToday();toast({lift:"Lifting first: cardio kept to a warm-up.",bal:"Balanced: lifting plus a short cardio finisher.",cardio:"Cardio heavy: a 20–30 min cardio block every session."}[d.sty]);return}
+  if(d.sty){prefs.strat=d.sty;put("prefs",prefs);ED=null;renderToday();toast({lift:"Lifting: +1 set on main lifts, no cardio.",bal:"Balanced: lifting plus a 10–15 min cardio finisher.",cardio:"Cardio: fewer accessories, 20–30 min cardio block."}[d.sty]);return}
   if(t.id==="sumsave"){applySum();return}
   if(t.id==="sumx"){$("sum").close();return}
   if(t.id==="swx"){$("swd").close();return}
