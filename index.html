@@ -386,7 +386,8 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 <div class="sh"><div><h2>Plan</h2><p id="plsub"></p></div></div>
 <div class="g2">
 <div class="card"><h3>This week</h3><p class="sub">Sessions in order. Missed ones move to your next gym day.</p><ul class="pl" id="plan"></ul></div>
-<div class="card"><h3>How the plan adapts</h3><p class="sub">Pick your days on the Today tab and the split changes to match.</p><div class="split" id="splits"></div></div>
+<div class="card"><h3>Program style</h3><p class="sub">How your gym days are split up. Auto picks the best fit for the number of days.</p><div class="chipsel" role="group" aria-label="Program style" id="prog" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+<p class="sub" style="margin:16px 0 8px">What each number of days gets with this style:</p><div class="split" id="splits"></div></div>
 <div class="card"><h3>How to progress</h3><ul class="tips">
 <li>Use the same weight for every set. When you hit the top of the rep range on all sets, add weight next time: +5 lb upper body, +10 lb lower body (+5 per dumbbell).</li>
 <li>Stop each set with 1–2 reps left in the tank. Form first.</li>
@@ -577,6 +578,13 @@ LG2:{n:"Legs B",t:"Hinge focus",k:"Legs",x:["dl","bss","hip","lext","llc","scalf
 AR:{n:"Arms & shoulders",t:"Pump + conditioning",k:"Arms",x:["ezc","push","idc","ohte","clat","rpec","cardA"]},
 RC:{n:"Recovery",t:"Easy cardio + mobility",k:"Easy",x:["walk","mob"]}};
 const SPLIT={1:["F1"],2:["F1","F2"],3:["F1","F2","F3"],4:["A","B","C","D"],5:["A","B","C","D","AR"],6:["PA","PL","LG","PB","PM","LG2"],7:["PA","PL","LG","PB","PM","LG2","RC"]};
+/* Program styles: which sessions each number of gym days gets. Missing day counts fall back to auto. */
+const SPLITS={full:{1:["F1"],2:["F1","F2"],3:["F1","F2","F3"],4:["F1","F2","F3","AR"],5:["F1","F2","F3","AR","RC"]},
+ul:{2:["A","B"],3:["A","B","C"],4:["A","B","C","D"],5:["A","B","C","D","AR"],6:["A","B","C","D","AR","RC"]},
+ppl:{3:["PA","PL","LG"],4:["PA","PL","LG","PB"],5:["PA","PL","LG","PB","PM"],6:["PA","PL","LG","PB","PM","LG2"],7:["PA","PL","LG","PB","PM","LG2","RC"]}};
+const PROGN={auto:"Auto",full:"Full body",ul:"Upper / lower",ppl:"Push / pull / legs"};
+const splitFor=n=>((SPLITS[prefs.prog]||{})[n])||SPLIT[n]||[];
+const snameFor=n=>{const p=prefs.prog;if(!n)return "";if(p&&SPLITS[p]&&SPLITS[p][n])return n+" day"+(n>1?"s":"")+": "+PROGN[p].toLowerCase();return SNAME[n]+(p&&p!=="auto"?" ("+PROGN[p].toLowerCase()+" needs "+Object.keys(SPLITS[p]).join("–").replace(/–.*–/,"–")+" days)":"")};
 const SNAME={1:"1 day: full body",2:"2 days: full body",3:"3 days: full body",4:"4 days: upper/lower",5:"5 days: upper/lower + arms",6:"6 days: push/pull/legs",7:"7 days: push/pull/legs + recovery"};
 const DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],DL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const MAIN=["bench","squat","dl","dbsp","idb","crow","hsrow","lpd","rdl","lp","hip"];
@@ -649,7 +657,7 @@ function avg7(pts){return pts.map((p,i)=>{const lo=p[0]-6*864e5;let s=0,n=0;for(
 
 /* ---------- schedule ---------- */
 function sched(){
-  const n=Wk.days.filter(Boolean).length,sp=SPLIT[n]||[],ids=Object.keys(Wk.done);
+  const n=Wk.days.filter(Boolean).length,sp=splitFor(n),ids=Object.keys(Wk.done);
   const need=Math.max(0,n-ids.length);
   const rem=sp.filter(id=>!Wk.done[id]).slice(0,need);
   const dd=new Set(Object.values(Wk.done).map(dayIdx));
@@ -736,7 +744,7 @@ function renderToday(){
     else if(Wk.days[i]){cls+=" on";tag=s.map[i]?SES[s.map[i]].k:"Spare"}
     if(i===ti)cls+=" today";
     return `<button class="${cls}" data-day="${i}" aria-pressed="${!!Wk.days[i]}" aria-label="${DL[i]}: ${tag}"><span class="d1">${d}</span><span class="d2">${dt}</span><span class="d3">${tag}</span></button>`}).join("");
-  $("split").textContent=s.n?SNAME[s.n]+". Tap a day to add or remove it.":"Tap the days you can train this week.";
+  $("split").textContent=s.n?snameFor(s.n)+". Tap a day to add or remove it.":"Tap the days you can train this week.";
   let al="";
   if(s.over>0){const nx=s.free[0];
     al=`<div class="alert"><p><b>${s.over} session${s.over>1?"s don't":" doesn't"} fit this week</b> after missing ${s.missed.map(i=>DN[i]).join(", ")}.</p><div class="ctl">${nx!=null?`<button class="wb" data-act="add" data-d="${nx}">Add ${DN[nx]}</button>`:""}<button class="gh" data-act="drop">Do fewer this week</button></div></div>`}
@@ -747,7 +755,8 @@ function renderToday(){
   $("usual").hidden=!Wk.edited||JSON.stringify(Wk.days.map(Number))===JSON.stringify(prefs.days.map(Number));
   $("skip").hidden=!(Wk.days[ti]&&!s.dd.has(ti));
   const opts=s.rem.length?s.rem:s.sp;
-  $("swap").innerHTML=opts.length>1?opts.map(o=>`<button aria-pressed="${o===id}" data-pick="${o}">${SES[o].n}</button>`).join(""):"";
+  const shown=id&&!opts.includes(id)?[...opts,id]:opts;
+  $("swap").innerHTML=shown.map(o=>`<button aria-pressed="${o===id}" data-pick="${o}">${SES[o].n}</button>`).join("")+`<button data-anyses="1">Something else…</button>`;
   renderOther();
   if(!id){
     $("nlab").textContent=s.n?"Week complete":"No plan yet";
@@ -1018,10 +1027,11 @@ drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)importHeal
 
 /* ---------- plan + profile ---------- */
 function renderPlan(){
-  const s=sched();$("plsub").textContent=s.n?SNAME[s.n]+" this week.":"No gym days picked this week.";
+  const s=sched();$("plsub").textContent=s.n?snameFor(s.n)+" this week.":"No gym days picked this week.";
   $("plan").innerHTML=s.sp.length?[...Object.entries(Wk.done).map(([k,v])=>`<li class="dn2"><b>${SES[k].n}</b><span>${DN[dayIdx(v)]||"Done"} ✓ <button data-undo="${k}">Undo</button></span></li>`),
     ...s.rem.map(r=>{const d=Object.keys(s.map).find(k=>s.map[k]===r);return `<li><b>${SES[r].n}</b><span>${d!=null?DL[d]:"No day yet"}</span></li>`})].join(""):"<li>No gym days picked yet. Choose them on the Today tab.</li>";
-  $("splits").innerHTML=[1,2,3,4,5,6,7].map(n=>`<div class="${n===s.n?"cur":""}"><b>${n} day${n>1?"s":""}</b><span>${SPLIT[n].map(i=>SES[i].n).join(", ")}</span></div>`).join("");
+  $("prog").innerHTML=Object.entries(PROGN).map(([k,v])=>`<button aria-pressed="${(prefs.prog||"auto")===k}" data-prog="${k}">${v}</button>`).join("");
+  $("splits").innerHTML=[1,2,3,4,5,6,7].map(n=>`<div class="${n===s.n?"cur":""}"><b>${n} day${n>1?"s":""}</b><span>${splitFor(n).map(i=>SES[i].n).join(", ")}${prefs.prog&&prefs.prog!=="auto"&&!(SPLITS[prefs.prog]||{})[n]?" <small>(auto)</small>":""}</span></div>`).join("");
   $("lib").innerHTML=Object.values(SES).filter((v,i,a)=>a.findIndex(z=>z.n===v.n)===i).map(v=>`<div><b>${v.k}</b><span><b style="font-family:inherit;font-size:15px">${v.n}</b>: ${v.x.map(k=>EX[k].n).join(", ")}</span></div>`).join("");
 }
 const PF={h:"p-h",age:"p-age",gw:"p-gw",gwa:"p-gwa",pr:"p-pr",st:"p-st",sl:"p-sl"},PS={sex:"p-sex",lvl:"p-lvl",goal:"p-goal",gym:"p-gym",strat:"p-strat"};
@@ -1071,10 +1081,10 @@ function nearVal(pts,daysAgo){const t=addD(now,-daysAgo);let b=null;pts.forEach(
 function coachContext(){
   const L=[],s=sched(),id=curId(s);
   L.push(`Today is ${DL[ti]}, ${today}.`+(demo?" IMPORTANT: the app is showing SAMPLE data, not the user's real data. Say so if relevant.":""));
-  L.push(`Name: ${PROF.list[PROF.cur].n}. Profile: ${(SEXN[prefs.sex]||"sex not set").toLowerCase()}, height ${prefs.h||"not set"} in${prefs.age?", age "+prefs.age:""}, ${LVLN[prefs.lvl]||"intermediate"} lifter, trains at ${prefs.gym?"a commercial gym ("+prefs.gym+")":"a commercial gym"} with machines, cables and free weights. Goal: ${GOALN[prefs.goal]||GOALN.recomp}. Training style: ${{lift:"lifting first, cardio kept minimal",bal:"balanced lifting with short cardio finishers",cardio:"cardio heavy (20-30 min cardio block each session, slightly fewer accessories)"}[prefs.strat||"bal"]}. Goal weight ${prefs.gw||"not set"} lb; goal waist ${prefs.gwa||"not set"} in. Daily targets: ${prefs.pr} g protein, ${prefs.st} steps, ${prefs.sl} h sleep.`);
+  L.push(`Name: ${PROF.list[PROF.cur].n}. Profile: ${(SEXN[prefs.sex]||"sex not set").toLowerCase()}, height ${prefs.h||"not set"} in${prefs.age?", age "+prefs.age:""}, ${LVLN[prefs.lvl]||"intermediate"} lifter, trains at ${prefs.gym?"a commercial gym ("+prefs.gym+")":"a commercial gym"} with machines, cables and free weights. Goal: ${GOALN[prefs.goal]||GOALN.recomp}. Program style: ${PROGN[prefs.prog||"auto"]}. Training style: ${{lift:"lifting first, cardio kept minimal",bal:"balanced lifting with short cardio finishers",cardio:"cardio heavy (20-30 min cardio block each session, slightly fewer accessories)"}[prefs.strat||"bal"]}. Goal weight ${prefs.gw||"not set"} lb; goal waist ${prefs.gwa||"not set"} in. Daily targets: ${prefs.pr} g protein, ${prefs.st} steps, ${prefs.sl} h sleep.`);
   const doneTxt=Object.entries(Wk.done).map(([k,v])=>`${SES[k].n} (${DN[dayIdx(v)]||v})`).join(", ")||"none";
   const remTxt=s.rem.map(r=>{const d=Object.keys(s.map).find(k=>s.map[k]===r);return SES[r].n+" ("+(d!=null?DN[d]:"no day yet")+")"}).join(", ")||"none";
-  L.push(`This week: ${s.n} gym days picked (${SNAME[s.n]||"no plan"}). Done: ${doneTxt}. Remaining: ${remTxt}. Missed days: ${s.missed.map(i=>DN[i]).join(", ")||"none"}. Session length setting: ${Wk.t||60} min.`);
+  L.push(`This week: ${s.n} gym days picked (${snameFor(s.n)||"no plan"}). Done: ${doneTxt}. Remaining: ${remTxt}. Missed days: ${s.missed.map(i=>DN[i]).join(", ")||"none"}. Session length setting: ${Wk.t||60} min.`);
   if(id)L.push(`Next session, ${SES[id].n}: `+list(id).map(e=>`${e.n} [id ${e.id}] ${e.s}x${e.r}`+(e.u==="none"?"":e.u==="bodyweight"?" bodyweight":` at ${wOf(e)} ${e.u||"lb"}`)+`, ${chk(id,e).filter(Boolean).length}/${e.s} sets done today`+(chk(id,e).some(isN)?" (reps "+chk(id,e).filter(isN).join("/")+")":"")).join("; ")+".");
   const wk=[];for(let i=11;i>=0;i--){const k=ymd(addD(mon,-7*i)),w=WD()[k];wk.push(wCount(w))}
   L.push(`Workouts per week including off-plan ones, oldest to newest (last 12 weeks): ${wk.join(", ")}.`);
@@ -1257,6 +1267,10 @@ $("orows").addEventListener("click",ev=>{const b=ev.target.closest("[data-orm]")
 function renderOther(){const items=[];Object.keys(WKS).concat([wkKey]).filter((k,i,a)=>a.indexOf(k)===i&&k>=ymd(addD(mon,-7))).forEach(k=>((k===wkKey?Wk:WKS[k]).x||[]).forEach(x=>items.push([k,x])));
   items.sort((a,b)=>a[1].d<b[1].d?1:-1);
   $("xlist").innerHTML=items.length?`<div class="card" style="margin-top:16px"><h3>Other workouts</h3><p class="sub" style="margin:0">Last two weeks, off the plan</p><ul class="xl">${items.map(([k,x])=>`<li><div><b>${esc(OTY[x.ty]||"Workout")}</b> · ${esc(x.min)} min · ${["","easy","moderate","hard"][x.eff]||""}<small>${esc(fmtD(pd(x.d)))}${x.plan?" · counted as "+esc((SES[x.plan]||{}).n||""):""}${x.note?" · "+esc(x.note):""}${x.ex&&x.ex.length?" · "+x.ex.map(e=>esc(e.n)+(e.s&&e.r?" "+e.s+"×"+e.r:"")+(e.w?" @ "+e.w:"")).join(", "):""}</small></div><button data-delx="${esc(x.id)}" data-wk="${k}" aria-label="Delete this workout">Delete</button></li>`).join("")}</ul></div>`:""}
+function openAnySes(){const groups=[["Full body",["F1","F2","F3"]],["Upper body",["A","C","PA","PB","PL","PM","AR"]],["Lower body",["B","D","LG","LG2"]],["Easy day",["RC"]]];
+  $("swd").innerHTML=`<h2>Train something else</h2><p class="sub" style="margin:4px 0 0">Pick any session for today. Your plan for the rest of the week stays as it is.</p>
+${groups.map(([g,ids])=>`<h3>${g}</h3>${ids.map(k=>`<button class="alt" data-pick="${k}"><b>${esc(SES[k].n)}</b><small>${esc(SES[k].t)} · ${SES[k].x.map(e=>EX[e].n).slice(0,4).join(", ")}…</small></button>`).join("")}`).join("")}
+<div class="acts"><button class="sb" id="swx">Cancel</button></div>`;$("swd").showModal()}
 function openAdd(id){const has=new Set(list(id).flatMap(e=>[e.id,e.o])),sug=extraFor(id).filter(k=>!has.has(k));
   const rest=Object.keys(EX).filter(k=>!has.has(k)&&!sug.includes(k)&&k!=="mob").sort((a,b)=>EX[a].n.localeCompare(EX[b].n));
   const btn=(k,c)=>`<button class="alt${c?" sug":""}" data-add="${k}"><b>${esc(EX[k].n)}</b><small>${esc(EX[k].m)} · ${EX[k].s} × ${esc(EX[k].r)}</small></button>`;
@@ -1279,12 +1293,14 @@ document.addEventListener("click",ev=>{
   if(d.day!=null){const i=+d.day;
     if(s.dd.has(i)){toast("You already trained on "+DL[i]+".");return}
     if(i<ti&&!Wk.days[i]){toast("That day has passed. Add a day later this week instead.");return}
-    Wk.edited=1;Wk.days[i]=Wk.days[i]?0:1;pick=null;saveWk();renderToday();const n=sched().n;toast(n?"Plan updated: "+SNAME[n]+".":"No gym days this week.");return}
+    Wk.edited=1;Wk.days[i]=Wk.days[i]?0:1;pick=null;saveWk();renderToday();const n=sched().n;toast(n?"Plan updated: "+snameFor(n)+".":"No gym days this week.");return}
   if(d.t){Wk.t=+d.t;saveWk();renderToday();return}
-  if(d.pick){pick=d.pick;renderToday();return}
+  if(d.pick){pick=d.pick;if($("swd").open)$("swd").close();ED=null;renderToday();window.scrollTo({top:0,behavior:"smooth"});return}
+  if(d.anyses){openAnySes();return}
+  if(d.prog){prefs.prog=d.prog;put("prefs",prefs);pick=null;renderPlan();renderToday();toast(d.prog==="auto"?"Program: auto.":"Program: "+PROGN[d.prog].toLowerCase()+".");return}
   if(d.undo){delete Wk.done[d.undo];if(Wk.log)delete Wk.log[d.undo];saveWk();renderPlan();renderToday();toast("Unlogged "+SES[d.undo].n+".");return}
   if(d.act==="add"){Wk.edited=1;Wk.days[+d.d]=1;saveWk();renderToday();toast(DL[+d.d]+" added.");return}
-  if(d.act==="drop"){Wk.edited=1;s.missed.forEach(i=>Wk.days[i]=0);saveWk();renderToday();toast("Plan trimmed to "+SNAME[sched().n]+".");return}
+  if(d.act==="drop"){Wk.edited=1;s.missed.forEach(i=>Wk.days[i]=0);saveWk();renderToday();toast("Plan trimmed to "+snameFor(sched().n)+".");return}
   if(d.r){timer(+d.r);return}
   if(d.rng){range=+d.rng;renderProgress();return}
   if(d.lift){liftSel=d.lift;renderProgress();return}
