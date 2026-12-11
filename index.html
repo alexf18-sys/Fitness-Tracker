@@ -136,6 +136,14 @@ dialog.dlg::backdrop{background:#0008}
 .alt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:transparent;border-radius:14px;padding:12px 14px;margin-top:8px;color:var(--ink)}
 .alt:hover{border-color:var(--brand)}
 .alt b{display:block;font-size:16px}.alt small{color:var(--mute);font-size:13px}
+.orow{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr)) 36px;gap:6px;margin-bottom:6px;align-items:end}
+.orow input{font:600 15px "Instrument Sans";color:var(--ink);background:var(--tile);border:1.5px solid transparent;border-radius:10px;min-height:42px;padding:0 8px;width:100%}
+.orow label{font-size:11px;color:var(--mute);display:block;margin-bottom:2px}
+.orow button{border:0;background:none;color:var(--mute);font-size:18px;min-height:42px}
+.xl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.xl li{display:flex;gap:12px;align-items:center;background:var(--tile);border-radius:14px;padding:10px 14px}
+.xl li div{flex:1;min-width:0}.xl small{display:block;color:var(--mute);font-size:13px}
+.xl button{border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;min-height:40px}
 .addx{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:16px}
 .alt.sug{border-color:var(--brand)}
 .fin{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
@@ -295,7 +303,7 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 <div><div class="lbl" id="nlab">Today</div><h1 id="ttl">Workout</h1><p class="hsub" id="hsub"></p></div>
 <svg class="plate" viewBox="0 0 200 200" aria-hidden="true" id="plate"></svg>
 </div>
-<div class="ctl"><div class="seg" role="group" aria-label="Time today" id="time"></div><div class="seg" role="group" aria-label="Training style" id="sty"></div><button class="gh" id="skip">Can't go today</button></div>
+<div class="ctl"><div class="seg" role="group" aria-label="Time today" id="time"></div><div class="seg" role="group" aria-label="Training style" id="sty"></div><button class="gh" id="logx">+ Log other workout</button><button class="gh" id="skip">Can't go today</button></div>
 <div class="wk" id="wk" aria-label="This week's gym days"></div>
 <div class="whint"><span id="split"></span><span><button id="usual">Save as my usual week</button></span></div>
 <div id="alert"></div>
@@ -308,6 +316,7 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 <div class="swap" id="swap" aria-label="Choose session"></div>
 <div class="pbar"><i id="pb" style="width:0"></i></div>
 <div id="list"></div>
+<div id="xlist"></div>
 </section>
 
 <section class="view" id="v-progress" hidden>
@@ -439,6 +448,22 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 </div>
 <p class="sub" id="smsg" style="margin:10px 0 0;color:var(--red)"></p>
 <div class="acts"><button class="sb" type="button" id="sback"></button><button class="pb" type="submit">Start training</button></div></form></dialog>
+<dialog class="dlg" id="owd"><form id="oform">
+<h2>Log other workout</h2><p class="sub" style="margin:4px 0 12px">For anything off the plan: a run, a class, a sport, or your own routine.</p>
+<div class="form">
+<div class="fld"><label for="o-d">Date</label><input type="date" id="o-d" required></div>
+<div class="fld"><label for="o-ty">Type</label><select id="o-ty"></select></div>
+<div class="fld"><label for="o-min">Duration (min)</label><input id="o-min" inputmode="numeric" required></div>
+<div class="fld"><label for="o-eff">Effort</label><select id="o-eff"><option value="1">Easy</option><option value="2" selected>Moderate</option><option value="3">Hard</option></select></div>
+<div class="fld" style="grid-column:1/-1"><label for="o-note">Notes</label><input id="o-note" maxlength="140" placeholder="Optional, e.g. 5K route, leg day with a friend"></div>
+</div>
+<h3>Exercises <small class="sub" style="font-size:13px;font-weight:500">optional</small></h3>
+<p class="sub" style="margin:0 0 8px">Pick a name from the list to add it to your strength history.</p>
+<div id="orows"></div><button class="sb" type="button" id="oadd">+ Exercise</button>
+<label class="dl" id="oplanw" style="margin-top:14px;display:flex"><input type="checkbox" id="oplan"><span id="oplanl"></span></label>
+<p class="sub" id="omsg" style="margin:10px 0 0;color:var(--red)"></p>
+<div class="acts"><button class="sb" type="button" id="ox">Cancel</button><button class="pb" type="submit">Save workout</button></div>
+<datalist id="exnames"></datalist></form></dialog>
 <dialog class="dlg" id="sum"></dialog><dialog class="dlg" id="swd"></dialog>
 <div class="timer" id="tm" role="timer"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#80808044" stroke-width="5"/><circle id="tr" cx="24" cy="24" r="20" fill="none" stroke="#4d74ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0"/></svg><div><span class="s">Rest</span><span class="t" id="tt">0:00</span></div><button id="tp">+30s</button><button class="x" id="tx">Skip</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -723,6 +748,7 @@ function renderToday(){
   $("skip").hidden=!(Wk.days[ti]&&!s.dd.has(ti));
   const opts=s.rem.length?s.rem:s.sp;
   $("swap").innerHTML=opts.length>1?opts.map(o=>`<button aria-pressed="${o===id}" data-pick="${o}">${SES[o].n}</button>`).join(""):"";
+  renderOther();
   if(!id){
     $("nlab").textContent=s.n?"Week complete":"No plan yet";
     $("ttl").textContent=s.n?"All done":"Pick your days";
@@ -837,7 +863,7 @@ function delta(pts,days){if(pts.length<2)return null;const last=pts[pts.length-1
 function profData(i){if(i===PROF.cur)return {prefs,WKS,M};const dpx=i?"p2-":"",g=k=>G.get(dpx+k),ks=keysFor(dpx),W2={},M2={};
   ks.filter(k=>/^wk-\d{4}-\d\d-\d\d$/.test(k)).forEach(k=>W2[k.slice(3)]=g(k));ks.filter(k=>/^m-\d{4}-\d\d$/.test(k)).forEach(k=>M2[k.slice(2)]=g(k));
   return {prefs:g("prefs")||{},WKS:W2,M:M2}}
-function boardStats(D){const n=k=>Object.keys(((D.WKS[k]||{}).done)||{}).length,wk=i=>ymd(addD(mon,-7*i));
+function boardStats(D){const n=k=>wCount(D.WKS[k]),wk=i=>ymd(addD(mon,-7*i));
   const cur=n(wkKey);let m4=0;for(let i=0;i<4;i++)m4+=n(wk(i));
   let streak=cur>=2?1:0;for(let i=1;i<52;i++){if(n(wk(i))>=2)streak++;else break}
   const lifts={};Object.keys(D.WKS).sort().forEach(k=>Object.values((D.WKS[k]||{}).log||{}).sort((a,b)=>a.d<b.d?-1:1).forEach(s=>Object.entries(s.w||{}).forEach(([ex,v])=>{if((EX[ex]||{}).u==="lb assist"||!(v>0))return;(lifts[ex]=lifts[ex]||[]).push(+v)})));
@@ -874,7 +900,7 @@ function renderBoard(){
   const order=ppl.map((p,i)=>i).sort((a,b)=>pts[b]-pts[a]);
   $("lb").innerHTML=`<div class="lbh"><h3>Leaderboard</h3><span class="sub" style="margin:0">${ppl.length} people</span></div>
 <ol class="stand">${order.map((i,r)=>`<li><b>${r+1}</b><span>${esc(ppl[i].n)}${ppl[i].me?"":" <small>· other family</small>"}</span><em>${pts[i]} pts</em></li>`).join("")}</ol>
-<p class="sub" style="margin:8px 0 0">Points for every person you beat on each line. Scored on effort and % progress, not raw weight, so men and women compete fairly.${db?"":" Sign in to Claude to see the other family."}</p>
+<p class="sub" style="margin:8px 0 0">Points for every person you beat on each line. Scored on effort and % progress, not raw weight, so everyone competes fairly.${db?"":" Sign in to Claude to see the other family."}</p>
 <div class="lbs"><div class="lbt" style="grid-template-columns:minmax(130px,1.3fr) repeat(${ppl.length},minmax(78px,1fr))"><div class="hd"></div>${ppl.map(p=>`<div class="hd">${esc(p.n)}</div>`).join("")}${body}</div></div>`}
 function renderProgress(){
   renderBoard();
@@ -887,7 +913,7 @@ function renderProgress(){
   const lifts=MAIN.filter(k=>lh[k]&&lh[k].length);
   const pct=lifts.map(k=>{const a=lh[k];return a.length>1?(a[a.length-1][1]-a[0][1])/a[0][1]:null}).filter(v=>v!=null);
   const str=pct.length?pct.reduce((a,b)=>a+b,0)/pct.length*100:null;
-  const weeks=[];for(let i=11;i>=0;i--){const k=ymd(addD(mon,-7*i)),wk=srcW[k];weeks.push({l:fmtD(addD(mon,-7*i)),v:wk?Object.keys(wk.done||{}).length:0,cur:i===0})}
+  const weeks=[];for(let i=11;i>=0;i--){const k=ymd(addD(mon,-7*i)),wk=srcW[k];weeks.push({l:fmtD(addD(mon,-7*i)),v:wCount(wk),cur:i===0})}
   let streak=0;for(let i=weeks.length-2;i>=0;i--){if(weeks[i].v>=2)streak++;else break}
   const lastW=w7.length?w7[w7.length-1][1]:null;
   const kp=[
@@ -1050,8 +1076,10 @@ function coachContext(){
   const remTxt=s.rem.map(r=>{const d=Object.keys(s.map).find(k=>s.map[k]===r);return SES[r].n+" ("+(d!=null?DN[d]:"no day yet")+")"}).join(", ")||"none";
   L.push(`This week: ${s.n} gym days picked (${SNAME[s.n]||"no plan"}). Done: ${doneTxt}. Remaining: ${remTxt}. Missed days: ${s.missed.map(i=>DN[i]).join(", ")||"none"}. Session length setting: ${Wk.t||60} min.`);
   if(id)L.push(`Next session, ${SES[id].n}: `+list(id).map(e=>`${e.n} [id ${e.id}] ${e.s}x${e.r}`+(e.u==="none"?"":e.u==="bodyweight"?" bodyweight":` at ${wOf(e)} ${e.u||"lb"}`)+`, ${chk(id,e).filter(Boolean).length}/${e.s} sets done today`+(chk(id,e).some(isN)?" (reps "+chk(id,e).filter(isN).join("/")+")":"")).join("; ")+".");
-  const wk=[];for(let i=11;i>=0;i--){const k=ymd(addD(mon,-7*i)),w=WD()[k];wk.push(w?Object.keys(w.done||{}).length:0)}
-  L.push(`Workouts per week, oldest to newest (last 12 weeks): ${wk.join(", ")}.`);
+  const wk=[];for(let i=11;i>=0;i--){const k=ymd(addD(mon,-7*i)),w=WD()[k];wk.push(wCount(w))}
+  L.push(`Workouts per week including off-plan ones, oldest to newest (last 12 weeks): ${wk.join(", ")}.`);
+  const ox=[];[ymd(addD(mon,-7)),wkKey].forEach(k=>((k===wkKey?Wk:WD()[k]||{}).x||[]).forEach(x=>ox.push(`${x.d} ${OTY[x.ty]||"workout"} ${x.min} min, ${["","easy","moderate","hard"][x.eff]||""}${x.plan?" (counted as "+((SES[x.plan]||{}).n||"")+")":""}${x.ex&&x.ex.length?": "+x.ex.map(e=>e.n+(e.s&&e.r?" "+e.s+"x"+e.r:"")+(e.w?" @"+e.w:"")).join(", "):""}${x.note?" - "+x.note:""}`)));
+  L.push(ox.length?"Off-plan workouts logged in the last 2 weeks: "+ox.join("; ")+".":"Off-plan workouts: none logged in the last 2 weeks.");
   const sh=sessHist(),rp=x=>x.r&&x.r.length?" x "+x.r.join("/")+" reps":"";
   L.push(Object.keys(sh).length?"Lift history (from finished workouts; weight then reps per set): "+Object.keys(sh).filter(k=>EX[k]).map(k=>{const a=sh[k],f=a[0],l=a[a.length-1],u=EX[k].u||"lb";return `${EX[k].n} [${k}]: ${f.w!=null?f.w+" "+u:"bodyweight"}${rp(f)} on ${f.d} -> ${l.w!=null?l.w+" "+u:"bodyweight"}${rp(l)} on ${l.d} (${a.length} sessions)`}).join("; ")+".":"Lift history: no finished workouts logged yet.");
   const w7=avg7(series("w"));
@@ -1193,6 +1221,42 @@ ${o.best.length?`<h3>New bests</h3><ul class="dl">${o.best.map(b=>`<li>🏆 <spa
 <div class="acts">${o.sug.length?`<button class="sb" id="sumx">Not now</button><button class="pb" id="sumsave">Save new weights</button>`:`<button class="pb" id="sumx">Done</button>`}</div>`;
   $("sum").showModal()}
 function applySum(){const ch=SUG.filter((x,i)=>$("sg"+i).checked);ch.forEach(x=>W[x.id]=x.to);if(ch.length)saveW();$("sum").close();renderToday();toast(ch.length?ch.length+" weight"+(ch.length>1?"s":"")+" updated for next time.":"Weights unchanged.")}
+/* ---------- other (off-plan) workouts: stored in the week doc as x:[...] ---------- */
+const OTY={run:"Run",cyc:"Cycling",swim:"Swimming",hike:"Hike or walk",class:"Class (spin, HIIT, yoga…)",sport:"Sport",lift:"Weights, own routine",other:"Other"};
+const OCARD=new Set(["run","cyc","swim","hike","class","sport"]);
+const wkOf=ds=>{const d=pd(ds);return ymd(addD(d,-((d.getDay()+6)%7)))};
+const wCount=w=>w?Object.keys(w.done||{}).length+(w.x||[]).filter(x=>!x.plan).length:0;
+const exByName=n=>Object.keys(EX).find(k=>EX[k].n.toLowerCase()===String(n).trim().toLowerCase());
+function oRow(){const d=document.createElement("div");d.className="orow";
+  d.innerHTML=`<div><label>Exercise</label><input list="exnames" maxlength="60" data-of="n"></div><div><label>Sets</label><input inputmode="numeric" data-of="s"></div><div><label>Reps</label><input inputmode="numeric" data-of="r"></div><div><label>Weight</label><input inputmode="decimal" data-of="w"></div><button type="button" aria-label="Remove row" data-orm="1">✕</button>`;
+  $("orows").append(d)}
+function openOther(){const s=sched(),id=curId(s);
+  $("o-ty").innerHTML=Object.entries(OTY).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  $("exnames").innerHTML=Object.values(EX).filter(e=>e.u!=="none").map(e=>`<option value="${esc(e.n)}">`).join("");
+  $("o-d").value=today;$("o-d").max=today;$("o-d").min=ymd(addD(now,-13));$("o-min").value="";$("o-note").value="";$("o-eff").value="2";$("omsg").textContent="";
+  $("orows").innerHTML="";oRow();
+  $("oplanw").hidden=!id;$("oplan").checked=false;if(id)$("oplanl").innerHTML=`Count it as this week's ${esc(SES[id].n)}<small>Marks that session done so the plan moves on. Leave unticked if it's a bonus workout.</small>`;
+  $("owd").dataset.ses=id||"";$("owd").showModal()}
+$("oform").addEventListener("submit",ev=>{ev.preventDefault();
+  const d=$("o-d").value,mn=parseInt($("o-min").value),ty=$("o-ty").value;
+  if(!d||d>today||d<ymd(addD(now,-13))){$("omsg").textContent="Pick a date in the last 2 weeks.";return}
+  if(!(mn>0&&mn<=600)){$("omsg").textContent="Enter how many minutes it took.";return}
+  const ex=[...$("orows").children].map(r=>{const g=f=>r.querySelector(`[data-of="${f}"]`).value.trim();return {n:g("n").slice(0,60),s:parseInt(g("s"))||null,r:parseInt(g("r"))||null,w:parseFloat(g("w"))||null}}).filter(x=>x.n);
+  const k=wkOf(d),doc=k===wkKey?Wk:(WKS[k]||{days:[0,0,0,0,0,0,0],done:{},t:60}),xid="x"+Date.now().toString(36);
+  const item={id:xid,d,ty,min:mn,eff:+$("o-eff").value,note:$("o-note").value.trim().slice(0,140),ex};
+  const ses=$("owd").dataset.ses;if($("oplan").checked&&ses&&k===wkKey){item.plan=ses;doc.done={...doc.done,[ses]:d}}
+  doc.x=[...(doc.x||[]),item];
+  const lw={},lr={};ex.forEach(x=>{const id=exByName(x.n);if(!id)return;if(x.w!=null&&EX[id].u!=="none"&&EX[id].u!=="bodyweight")lw[id]=x.w;if(x.r&&x.s)lr[id]=Array(Math.min(x.s,10)).fill(x.r)});
+  if(Object.keys(lw).length||Object.keys(lr).length)doc.log={...(doc.log||{}),[xid]:{d,w:lw,r:lr,...(OCARD.has(ty)?{c:mn}:{})}};
+  else if(OCARD.has(ty))doc.log={...(doc.log||{}),[xid]:{d,w:{},r:{},c:mn}};
+  if(k===wkKey){Wk=doc;saveWk()}else{WKS[k]=doc;put("wk-"+k,doc)}
+  $("owd").close();renderToday();toast(OTY[ty]+" logged.")});
+$("oadd").addEventListener("click",oRow);
+$("ox").addEventListener("click",()=>$("owd").close());
+$("orows").addEventListener("click",ev=>{const b=ev.target.closest("[data-orm]");if(b){b.parentElement.remove();if(!$("orows").children.length)oRow()}});
+function renderOther(){const items=[];Object.keys(WKS).concat([wkKey]).filter((k,i,a)=>a.indexOf(k)===i&&k>=ymd(addD(mon,-7))).forEach(k=>((k===wkKey?Wk:WKS[k]).x||[]).forEach(x=>items.push([k,x])));
+  items.sort((a,b)=>a[1].d<b[1].d?1:-1);
+  $("xlist").innerHTML=items.length?`<div class="card" style="margin-top:16px"><h3>Other workouts</h3><p class="sub" style="margin:0">Last two weeks, off the plan</p><ul class="xl">${items.map(([k,x])=>`<li><div><b>${esc(OTY[x.ty]||"Workout")}</b> · ${esc(x.min)} min · ${["","easy","moderate","hard"][x.eff]||""}<small>${esc(fmtD(pd(x.d)))}${x.plan?" · counted as "+esc((SES[x.plan]||{}).n||""):""}${x.note?" · "+esc(x.note):""}${x.ex&&x.ex.length?" · "+x.ex.map(e=>esc(e.n)+(e.s&&e.r?" "+e.s+"×"+e.r:"")+(e.w?" @ "+e.w:"")).join(", "):""}</small></div><button data-delx="${esc(x.id)}" data-wk="${k}" aria-label="Delete this workout">Delete</button></li>`).join("")}</ul></div>`:""}
 function openAdd(id){const has=new Set(list(id).flatMap(e=>[e.id,e.o])),sug=extraFor(id).filter(k=>!has.has(k));
   const rest=Object.keys(EX).filter(k=>!has.has(k)&&!sug.includes(k)&&k!=="mob").sort((a,b)=>EX[a].n.localeCompare(EX[b].n));
   const btn=(k,c)=>`<button class="alt${c?" sug":""}" data-add="${k}"><b>${esc(EX[k].n)}</b><small>${esc(EX[k].m)} · ${EX[k].s} × ${esc(EX[k].r)}</small></button>`;
@@ -1243,6 +1307,10 @@ document.addEventListener("click",ev=>{
     S[k][ED.e]=c;if(d.rm||d.rp==="0")ED=null;renderToday();saveS(id);return}
   if(d.sw&&id){openSwap(id,d.sw);return}
   if(d.addex&&id){openAdd(id);return}
+  if(t.id==="logx"){if(demo){toast("Turn off sample data to log your own.");return}openOther();return}
+  if(d.delx){const k=d.wk,doc=k===wkKey?Wk:WKS[k];if(!doc)return;const x=(doc.x||[]).find(z=>z.id===d.delx);if(!x)return;
+    doc.x=doc.x.filter(z=>z.id!==d.delx);if(doc.log)delete doc.log[x.id];if(x.plan&&doc.done&&doc.done[x.plan]===x.d)delete doc.done[x.plan];
+    if(k===wkKey)saveWk();else put("wk-"+k,doc);renderToday();toast("Workout deleted.");return}
   if(d.add&&id&&EX[d.add]){const all=$("addall").checked;
     if(all){prefs.add={...(prefs.add||{})};prefs.add[id]=[...new Set([...(prefs.add[id]||[]),d.add])];put("prefs",prefs)}
     else{Wk.add={...(Wk.add||{})};Wk.add[id]=[...new Set([...(Wk.add[id]||[]),d.add])];saveWk()}
