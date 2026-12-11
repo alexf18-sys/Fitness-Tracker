@@ -11,9 +11,9 @@ A single-file workout and body-composition tracker (`index.html`) that runs as a
 
 ## Families and the leaderboard
 
-- Each Claude login is one family of two people: person 1 is a man and person 2 is a woman. The defaults are Alex & Marisa; a new login is asked for its names, pre-filled as Sean & Alexa.
+- Each Claude login is one household of one or two people. Setup asks for your name and sex, and you can add a second person if someone else shares the login; each person picks their own sex in their own setup.
 - Every person's workouts, weights and body data are stored privately under that login.
-- The **Leaderboard** on the Progress tab ranks everyone in every family. Each login shares only derived numbers: workouts this week, workouts in the last 4 weeks, week streak, average strength gain %, cardio minutes, and progress toward goal weight. Scoring uses effort and % progress, not raw weight, so men and women compete fairly.
+- The **Leaderboard** on the Progress tab ranks everyone in every family. Each login shares only derived numbers: workouts this week, workouts in the last 4 weeks, week streak, average strength gain %, cardio minutes, and progress toward goal weight. Scoring uses effort and % progress, not raw weight, so everyone competes fairly.
 
 ## Using it
 

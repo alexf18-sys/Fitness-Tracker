@@ -231,6 +231,7 @@ dialog.dlg::backdrop{background:#0008}
 .sees pre{white-space:pre-wrap;font-size:12.5px;background:var(--tile);padding:10px;border-radius:10px;max-height:280px;overflow:auto}
 .sees summary{cursor:pointer;font-weight:600;color:var(--brand);min-height:36px;display:flex;align-items:center}
 claude-share,claude-comment{--claude-color:#fff;--claude-background:#ffffff1f;--claude-radius:10px}
+[hidden]{display:none!important}
 .ab-r{display:flex;align-items:center;gap:8px}
 .lb{margin-bottom:16px}
 .lbh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
@@ -392,6 +393,7 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 <div class="fld"><label for="p-age">Age</label><input id="p-age" inputmode="numeric" placeholder="Optional"></div>
 <div class="fld"><label for="p-lvl">Experience</label><select id="p-lvl"><option value="beg">Beginner</option><option value="int">Intermediate</option><option value="adv">Advanced</option></select></div>
 <div class="fld"><label for="p-goal">Goal</label><select id="p-goal"><option value="recomp">Lose fat + build muscle</option><option value="cut">Mostly lose fat</option><option value="bulk">Mostly build muscle</option></select></div>
+<div class="fld"><label for="p-sex">Sex</label><select id="p-sex"><option value="m">Male</option><option value="f">Female</option></select></div>
 <div class="fld"><label for="p-strat">Training style</label><select id="p-strat"><option value="lift">Lifting first</option><option value="bal">Balanced</option><option value="cardio">Cardio heavy</option></select></div>
 <div class="fld"><label for="p-gym">Gym</label><input id="p-gym" placeholder="Optional" maxlength="60"></div>
 <div class="fld"><label for="p-gw">Goal weight (lb)</label><input id="p-gw" inputmode="decimal"></div>
@@ -402,8 +404,8 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 </div>
 <div class="row"><button class="pb" type="submit">Save profile</button></div>
 </form>
-<form class="card" id="nform"><h3>People</h3><p class="sub">Two people can use this app. Each has their own workouts, weights, body log and coach.</p>
-<div class="form"><div class="fld"><label for="n-0">Person 1 (man)</label><input id="n-0" maxlength="20" required></div><div class="fld"><label for="n-1">Person 2 (woman)</label><input id="n-1" maxlength="20" required></div></div>
+<form class="card" id="nform"><h3>People</h3><p class="sub">Up to two people can use this login. Each has their own workouts, weights, body log and coach.</p>
+<div class="form"><div class="fld"><label for="n-0">Person 1</label><input id="n-0" maxlength="20" required></div><div class="fld"><label for="n-1">Person 2</label><input id="n-1" maxlength="20" placeholder="Optional"><span class="hint">Leave blank if only one person uses this login</span></div></div>
 <div class="row"><button class="pb" type="submit">Save names</button></div></form>
 <div class="card"><h3>Your data</h3><p class="sub">Everything syncs to your Claude account when you're signed in, and is kept on this device as a backup.</p>
 <div class="row"><button class="sb" type="button" id="copy">Copy all data</button><button class="sb" type="button" id="demo">Preview with sample data</button><button class="pb" type="button" id="inst" hidden>Install as app</button></div>
@@ -416,10 +418,11 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 <dialog class="dlg" id="setup"><form id="sform">
 <h2 id="swel">Welcome</h2><p class="sub" style="margin:4px 0 14px">A few answers to set your starting weights, plan and coach. You can change them later on Profile.</p>
 <div class="form" id="sfam" hidden style="margin-bottom:12px">
-<div class="fld"><label for="s-n0">Your name (man)</label><input id="s-n0" maxlength="20"></div>
-<div class="fld"><label for="s-n1">Partner's name (woman)</label><input id="s-n1" maxlength="20"></div></div>
+<div class="fld"><label for="s-n0">Your name</label><input id="s-n0" maxlength="20"></div>
+<label class="dl" style="grid-column:1/-1;display:flex"><input type="checkbox" id="s-two"><span>Someone else will also use this login<small>They get their own profile and stats, and set up their own details later</small></span></label>
+<div class="fld" id="s2a" hidden><label for="s-n1">Their name</label><input id="s-n1" maxlength="20"></div></div>
 <div class="form">
-<input type="hidden" id="s-sex">
+<div class="fld"><label for="s-sex">Sex</label><select id="s-sex" required><option value="">Choose…</option><option value="m">Male</option><option value="f">Female</option></select></div>
 <div class="fld"><label for="s-age">Age</label><input id="s-age" inputmode="numeric" placeholder="Optional"></div>
 <div class="fld"><label for="s-ft">Height (ft)</label><input id="s-ft" inputmode="numeric" required></div>
 <div class="fld"><label for="s-in">Height (in)</label><input id="s-in" inputmode="numeric" value="0"></div>
@@ -564,7 +567,8 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const APP="",NAMES=["Alex","Marisa"],NEW_NAMES=["Sean","Alexa"],SEXES=["m","f"];
 let newFam=!localStorage.getItem(APP+"profiles");
 const G={get(k){try{return JSON.parse(localStorage.getItem(APP+k))}catch(e){return null}},set(k,v){try{localStorage.setItem(APP+k,JSON.stringify(v))}catch(e){}}};
-let PROF={list:NAMES.map((n,i)=>({n,sex:SEXES[i]})),cur:0,...(G.get("profiles")||{})};PROF.list=PROF.list.map((p,i)=>({...p,sex:SEXES[i]}));
+const cleanList=l=>(Array.isArray(l)?l:[]).slice(0,2).map((x,i)=>({n:String((x&&x.n)||"").slice(0,20)||"Person "+(i+1),sex:x&&(x.sex==="m"||x.sex==="f")?x.sex:""}));
+let PROF={list:NAMES.map((n,i)=>({n,sex:SEXES[i]})),cur:0,...(G.get("profiles")||{})};PROF.list=cleanList(PROF.list);if(!PROF.list.length)PROF.list=[{n:"Person 1",sex:""}];if(PROF.cur>=PROF.list.length)PROF.cur=0;
 let DPX=PROF.cur?"p2-":"";
 function keysFor(dpx){const px=APP+dpx;try{return Object.keys(localStorage).filter(k=>k.startsWith(px)&&!(dpx===""&&k.startsWith(APP+"p2-"))&&!(APP===""&&/^sa-/.test(k))).map(k=>k.slice(px.length))}catch(e){return[]}}
 const ls={get:k=>G.get(DPX+k),set:(k,v)=>G.set(DPX+k,v),keys:()=>keysFor(DPX)};
@@ -841,12 +845,12 @@ async function fetchOther(i){if(!db||!uid||otherFetched[i])return;otherFetched[i
 /* Shared board: each login writes its two people's derived stats (no raw data) to board/<its user id>. */
 let BOARD={},pubT=null;
 const BKEYS=["cur","m4","streak","str","car","goal"];
-function myStats(){return [0,1].map(i=>({n:PROF.list[i].n,s:boardStats(profData(i))}))}
+function myStats(){return PROF.list.map((_,i)=>({n:PROF.list[i].n,s:boardStats(profData(i))}))}
 function pubBoard(){if(!db||!uid||demo)return;clearTimeout(pubT);pubT=setTimeout(()=>{const v={p:myStats().map(x=>({n:x.n,s:Object.fromEntries(BKEYS.map(k=>[k,x.s[k]==null?null:Math.round(x.s[k]*10)/10]))})),t:Date.now()};
   q=q.then(()=>db.doc("board/"+uid).set(v)).catch(()=>{})},1500)}
 function watchBoard(){try{db.collection("board").onSnapshot(sn=>{const b={};sn.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.p))b[d.id]=v});BOARD=b;if(tab==="progress")renderBoard()},()=>{})}catch(e){}}
 function renderBoard(){
-  fetchOther(1-PROF.cur);
+  if(PROF.list.length>1)fetchOther(1-PROF.cur);
   const ppl=[];myStats().forEach(x=>ppl.push({...x,me:1}));
   Object.entries(BOARD).forEach(([id,v])=>{if(id===uid)return;v.p.slice(0,2).forEach(x=>{const st={};BKEYS.forEach(k=>{const n=x&&x.s?x.s[k]:null;st[k]=typeof n==="number"&&isFinite(n)?n:null});ppl.push({n:String((x&&x.n)||"Someone").slice(0,20),s:st})})});
   const rows=[["Workouts this week","","cur",v=>v],["Workouts, last 4 weeks","","m4",v=>v],["Week streak","2+ workouts a week","streak",v=>v+(v===1?" wk":" wks")],
@@ -982,7 +986,7 @@ function renderPlan(){
   $("splits").innerHTML=[1,2,3,4,5,6,7].map(n=>`<div class="${n===s.n?"cur":""}"><b>${n} day${n>1?"s":""}</b><span>${SPLIT[n].map(i=>SES[i].n).join(", ")}</span></div>`).join("");
   $("lib").innerHTML=Object.values(SES).filter((v,i,a)=>a.findIndex(z=>z.n===v.n)===i).map(v=>`<div><b>${v.k}</b><span><b style="font-family:inherit;font-size:15px">${v.n}</b>: ${v.x.map(k=>EX[k].n).join(", ")}</span></div>`).join("");
 }
-const PF={h:"p-h",age:"p-age",gw:"p-gw",gwa:"p-gwa",pr:"p-pr",st:"p-st",sl:"p-sl"},PS={lvl:"p-lvl",goal:"p-goal",gym:"p-gym",strat:"p-strat"};
+const PF={h:"p-h",age:"p-age",gw:"p-gw",gwa:"p-gwa",pr:"p-pr",st:"p-st",sl:"p-sl"},PS={sex:"p-sex",lvl:"p-lvl",goal:"p-goal",gym:"p-gym",strat:"p-strat"};
 const SEXN={m:"Male",f:"Female"},LVLN={beg:"beginner",int:"intermediate",adv:"advanced"},GOALN={recomp:"body recomposition (lose fat while building muscle)",cut:"fat loss while keeping muscle",bulk:"muscle gain with minimal fat"};
 function renderProfile(){
   Object.entries(PF).forEach(([k,id])=>$(id).value=prefs[k]??"");Object.entries(PS).forEach(([k,id])=>$(id).value=prefs[k]??(k==="gym"?"":$(id).options[0].value));
@@ -990,7 +994,7 @@ function renderProfile(){
   $("bmi").textContent=`BMI ${r1(703*wt/(h*h))} at ${r1(wt)} lb${lw?"":" (from your starting weight)"}. ${SEXN[prefs.sex]||""}, ${Math.floor(h/12)}′${Math.round(h%12)}″.`;
   $("demo").textContent=demo?"Hide sample data":"Preview with sample data";
 }
-$("pform").addEventListener("submit",ev=>{ev.preventDefault();Object.entries(PF).forEach(([k,id])=>{const v=parseFloat($(id).value);if(!isNaN(v))prefs[k]=v;else if(k!=="h")delete prefs[k]});Object.entries(PS).forEach(([k,id])=>{prefs[k]=$(id).value.trim()});prefs.sex=SEXES[PROF.cur];put("prefs",prefs);renderProfile();toast("Profile saved.")});
+$("pform").addEventListener("submit",ev=>{ev.preventDefault();Object.entries(PF).forEach(([k,id])=>{const v=parseFloat($(id).value);if(!isNaN(v))prefs[k]=v;else if(k!=="h")delete prefs[k]});Object.entries(PS).forEach(([k,id])=>{prefs[k]=$(id).value.trim()});if(prefs.sex)PROF.list[PROF.cur].sex=prefs.sex;saveProf();put("prefs",prefs);renderProfile();toast("Profile saved.")});
 
 /* ---------- sample data ---------- */
 function makeDemo(){
@@ -1241,31 +1245,38 @@ function maybeSetup(){
   const dl=$("setup");if(prefs.sex){if(newFam){newFam=false;saveProf()}if(dl.open)dl.close();return}
   const old=PROF.cur===0&&ls.get("prefs")||Object.keys(W).length||Object.keys(M).length||Object.values(WKS).some(w=>w&&Object.keys(w.done||{}).length);
   if(old){prefs={sex:PROF.list[PROF.cur].sex||"m",lvl:"int",goal:"recomp",...prefs};put("prefs",prefs);if(newFam){newFam=false;saveProf()}if(dl.open)dl.close();renderProfile();return}
-  if(!dl.open){const me=PROF.list[PROF.cur],ot=PROF.list[1-PROF.cur];const fam=newFam&&PROF.cur===0;$("sfam").hidden=!fam;$("sback").hidden=fam;if(fam){$("s-n0").value=NEW_NAMES[0];$("s-n1").value=NEW_NAMES[1]}$("swel").textContent=fam?"Welcome":"Welcome, "+me.n;$("s-sex").value=me.sex||"m";$("smsg").textContent="";$("sback").textContent="Switch to "+ot.n;dl.showModal()}}
+  if(!dl.open){const me=PROF.list[PROF.cur],ot=PROF.list[1-PROF.cur];const fam=newFam&&PROF.cur===0;$("sfam").hidden=!fam;$("sback").hidden=fam||!ot;$("s-sex").value=fam?"":(me.sex||"");if(fam){$("s-n0").value=NEW_NAMES[0];$("s-n1").value=NEW_NAMES[1];$("s-two").checked=false;$("s2a").hidden=true}$("swel").textContent=fam?"Welcome":"Welcome, "+me.n;$("smsg").textContent="";if(ot)$("sback").textContent="Switch to "+ot.n;dl.showModal()}}
 $("setup").addEventListener("cancel",ev=>ev.preventDefault());
+$("s-two").addEventListener("change",()=>{$("s2a").hidden=!$("s-two").checked});
 $("sform").addEventListener("submit",ev=>{ev.preventDefault();
   const n=id=>parseFloat($(id).value),ft=n("s-ft"),inch=n("s-in")||0,bw=n("s-bw"),h=ft*12+inch;
   if(!(h>=48&&h<=90)){$("smsg").textContent="Check your height.";return}
   if(!(bw>=70&&bw<=500)){$("smsg").textContent="Check your weight.";return}
+  if(!$("s-sex").value){$("smsg").textContent="Choose your sex. It sets starting weights and the body-fat formula.";return}
+  const fam=!$("sfam").hidden,a=$("s-n0").value.trim(),b=$("s-n1").value.trim(),two=$("s-two").checked;
+  if(fam&&(!a||(two&&!b))){$("smsg").textContent="Enter "+(two?"both names.":"your name.");return}
   const sex=$("s-sex").value,strat=$("s-strat").value,lvl=$("s-lvl").value,goal=$("s-goal").value,dn=+$("s-days").value,age=n("s-age"),gw=n("s-gw");
   const wf=Math.round({beg:.6,int:1,adv:1.25}[lvl]*(sex==="f"?.6:1)*Math.min(1.3,Math.max(.8,(bw/145)**.6))*100)/100;
   prefs={...prefs,sex,strat,lvl,goal,h,bw,wf,gym:$("s-gym").value.trim(),gw:gw>0?gw:Math.round(bw),pr:Math.round((gw>0?gw:bw)*(sex==="f"?.8:.9)/5)*5,days:PAT[dn]};
   if(age>0)prefs.age=age;else delete prefs.age;
-  if(!$("sfam").hidden){const a=$("s-n0").value.trim(),b=$("s-n1").value.trim();if(!a||!b){$("smsg").textContent="Enter both names.";return}PROF.list=[{n:a,sex:"m"},{n:b,sex:"f"}];newFam=false;renderWho()}
+  if(fam){PROF.list=[{n:a,sex},...(two?[{n:b,sex:""}]:[])];newFam=false;renderWho()}
   put("prefs",prefs);PROF.list[PROF.cur].sex=sex;saveProf();
   const ym=today.slice(0,7),dd=today.slice(8);M[ym]=M[ym]||{d:{}};M[ym].d=M[ym].d||{};const e={...(M[ym].d[dd]||{})};e.w=bw;e.m={...(e.m||{}),w:1};M[ym].d[dd]=e;saveM(ym);
   if(!Object.keys(Wk.done||{}).length){Wk.days=fresh(prefs.days);Wk.edited=0;saveWk()}
   $("setup").close();renderToday();toast("You're set. Here's today's plan.")});
 setTimeout(()=>{if(!db)maybeSetup()},10000);
 
-function renderWho(){$("who").innerHTML=PROF.list.map((p,i)=>`<button aria-pressed="${i===PROF.cur}" data-who="${i}">${esc(p.n)}</button>`).join("");$("n-0").value=PROF.list[0].n;$("n-1").value=PROF.list[1].n}
+function renderWho(){$("who").hidden=PROF.list.length<2;$("who").innerHTML=PROF.list.length<2?"":PROF.list.map((p,i)=>`<button aria-pressed="${i===PROF.cur}" data-who="${i}">${esc(p.n)}</button>`).join("");$("n-0").value=PROF.list[0].n;$("n-1").value=(PROF.list[1]||{}).n||""}
 function saveProf(){G.set("profiles",PROF);pubBoard();if(db&&uid){const dp="data/users/"+uid+"/profiles",v={list:PROF.list};q=q.then(()=>db.doc(dp).set(v)).catch(()=>{})}}
 function switchTo(i){if(i===PROF.cur)return;if(ctrl)ctrl.abort();busy=false;
   PROF.cur=i;DPX=i?"p2-":"";G.set("profiles",PROF);loadLocal();chat=ls.get("coach")||[];
   ["setup","sum","swd"].forEach(d=>{if($(d).open)$(d).close()});clearInterval(tid);$("tm").classList.remove("on");
   renderWho();renderToday();nav();renderProfile();toast("Now training as "+PROF.list[i].n+".");
   if(db&&uid)loadDb();else maybeSetup()}
-$("nform").addEventListener("submit",ev=>{ev.preventDefault();PROF.list=PROF.list.map((p,i)=>({...p,n:$("n-"+i).value.trim()||p.n}));saveProf();renderWho();toast("Names saved.")});
+$("nform").addEventListener("submit",ev=>{ev.preventDefault();const a=$("n-0").value.trim()||PROF.list[0].n,b=$("n-1").value.trim();
+  PROF.list=[{...PROF.list[0],n:a},...(b?[{n:b,sex:(PROF.list[1]||{}).sex||""}]:[])];
+  const wasCur=PROF.cur;if(PROF.cur>=PROF.list.length){PROF.cur=0;DPX="";loadLocal();chat=ls.get("coach")||[]}
+  saveProf();renderWho();if(wasCur!==PROF.cur){renderToday();nav()}renderProfile();toast(b?"Names saved.":"Saved. This login now has one person.")});
 $("sback").addEventListener("click",()=>switchTo(1-PROF.cur));
 renderWho();
 async function loadDb(){
@@ -1295,7 +1306,7 @@ async function loadDb(){
     uid=await u.id();db=d1;
     const pr=await db.doc("data/users/"+uid+"/profiles").get().catch(()=>null);
     newFam=!(pr&&pr.exists);
-    if(pr&&pr.exists&&Array.isArray(pr.data().list)&&pr.data().list.length===2){PROF.list=pr.data().list.map((x,i)=>({n:String(x.n||"").slice(0,20)||NAMES[i],sex:SEXES[i]}));G.set("profiles",PROF);renderWho()}
+    if(pr&&pr.exists&&cleanList(pr.data().list).length){PROF.list=cleanList(pr.data().list);if(PROF.cur>=PROF.list.length){PROF.cur=0;DPX="";loadLocal()}G.set("profiles",PROF);renderWho()}
     loadDb();watchBoard();
   }catch(e){$("sync").textContent="Saved on this device";maybeSetup()}
 })();
