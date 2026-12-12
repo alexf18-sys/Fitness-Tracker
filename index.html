@@ -202,6 +202,7 @@ dialog.dlg::backdrop{background:#0008}
 .file{display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed var(--line);border-radius:16px;min-height:96px;padding:16px;text-align:center;color:var(--mute);font-weight:600;cursor:pointer;transition:border-color .15s}
 .file:hover,.file.drag{border-color:var(--brand);color:var(--brand)}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
+.csvx{margin:10px 0 12px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:13px;overflow-x:auto}
 .hpick{display:inline-flex;align-items:center;cursor:pointer;position:relative}.hpick input{position:absolute;width:1px;height:1px;opacity:0}.hpick:focus-within{outline:2px solid var(--brand);outline-offset:2px}
 .prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;background:var(--brand);width:0}
@@ -423,6 +424,13 @@ dialog#exd{width:min(620px,calc(100vw - 24px))}
 <label class="file" id="drop"><input type="file" id="hfile" accept=".zip,.xml,application/zip,text/xml">Choose export.zip</label>
 <div id="hstat" class="sub" style="margin-top:10px">The file is read on your device and isn't uploaded. Only daily totals are saved. Values you typed in yourself are kept.</div>
 <div class="prog" id="hprog" hidden><i></i></div>
+</div>
+<div class="card" id="ccard" style="margin-top:16px"><h3>Import a CSV file</h3><p class="sub">For data from another app or a spreadsheet. Use one row per day: a date column, then any of weight, waist, body fat, steps, sleep, resting heart rate, active calories, protein or workout minutes. Column names are matched by their words, so "Weight (kg)" and "Steps" both work.</p>
+<pre class="csvx">Date,Weight,Steps,Sleep
+2026-12-01,144.2,9120,7.5
+2026-12-02,143.8,11003,6.9</pre>
+<label class="file"><input type="file" id="cfile" accept=".csv,.txt,text/csv,text/plain">Choose a CSV file</label>
+<div id="cstat" class="sub" style="margin-top:10px">Weight in kg, waist in cm and sleep in minutes are converted when the column name says so. Several rows for the same day add up steps, calories, protein and workout minutes. Values you typed in yourself are kept.</div>
 </div>
 </div>
 <div class="card" style="margin-top:16px"><h3>Recent entries</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Date</th><th>Weight</th><th>Waist</th><th>Body fat</th><th>Sleep</th><th>Steps</th><th>RHR</th><th>Protein</th><th></th></tr></thead><tbody id="ltbl"></tbody></table></div></div>
@@ -2018,6 +2026,45 @@ async function importHealth(file){
   }catch(e){st.textContent="Import failed: "+(e.message||e);pg.hidden=true}
 }
 $("hfile").addEventListener("change",ev=>{const f=ev.target.files[0];if(f)importHealth(f);ev.target.value=""});
+/* ---------- CSV import ---------- */
+const CSVF=[["bf",/body ?fat|fat ?%|fat ?perc|\bbf\b/i],["w",/weight|body ?mass|\bwt\b/i],["wa",/waist/i],["st",/step/i],["sl",/sleep/i],["hr",/rest|rhr|heart|pulse/i],["pr",/protein/i],["ae",/active|calor|energy|kcal/i],["wo",/workout|exercise|training/i]];
+const csvField=h=>{if(/lean|bmi|goal|target/i.test(h))return null;const m=CSVF.find(([,re])=>re.test(h));return m?m[0]:null};
+function parseCSV(t){const d=[";","\t",","].map(c=>[c,(t.split("\n")[0].match(new RegExp(c==="\t"?"\t":"\\"+c,"g"))||[]).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===d){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";if(r.some(x=>x.trim()))rows.push(r);r=[]}else f+=c}
+  r.push(f);if(r.some(x=>x.trim()))rows.push(r);return {rows,d}}
+function csvDate(v){v=String(v).trim().replace(/^"|"$/g,"");let m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(v);
+  if(m)return m[1]+"-"+pad(+m[2])+"-"+pad(+m[3]);
+  m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(v);if(m){const y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+pad(+m[1])+"-"+pad(+m[2])}
+  const t=Date.parse(v);return isNaN(t)?null:ymd(new Date(t))}
+async function importCSV(file){
+  const st=$("cstat");if(demo){toast("Turn off sample data first.");return}
+  try{
+    const {rows,d}=parseCSV((await file.text()).replace(/^﻿/,""));if(rows.length<2)throw new Error("The file needs a header row and at least one row of data.");
+    const H=rows[0].map(h=>h.trim()),num=v=>{v=String(v).trim().replace(/[^\d.,-]/g,"");v=d===";"&&v.includes(",")?v.replace(/\./g,"").replace(",","."):v.replace(/,/g,"");const n=parseFloat(v);return isNaN(n)?null:n};
+    let di=H.findIndex(h=>/date/i.test(h));if(di<0)di=H.findIndex(h=>/^\s*(day|time|timestamp)/i.test(h)&&!csvField(h));const dc=di<0?0:di;
+    const ti=H.findIndex(h=>/^(type|metric|name|measure)/i.test(h)),vi=H.findIndex(h=>/^(value|qty|quantity|amount)/i.test(h));
+    const cols=ti>=0&&vi>=0?[]:H.map((h,i)=>i===dc?null:{i,f:csvField(h),h}).filter(c=>c&&c.f);
+    if(!cols.length&&!(ti>=0&&vi>=0))throw new Error("No column names matched. Name them like Date, Weight, Waist, Body fat, Steps, Sleep, Resting HR, Active calories, Protein or Workout minutes.");
+    const acc={},SUM={st:1,ae:1,pr:1,wo:1},today=ymd(now);let bad=0,recs=0;
+    const add=(day,f,h,v)=>{if(v==null)return;
+      if(f==="w"&&/kg/i.test(h))v*=2.20462;if(f==="wa"&&/cm/i.test(h))v/=2.54;if(f==="bf"&&v<=1)v*=100;if(f==="sl"&&/min/i.test(h))v/=60;if(f==="wo"&&/hour|\bhr/i.test(h))v*=60;
+      const a=(acc[day]=acc[day]||{});const x=a[f]=a[f]||{sum:0,n:0,last:null};x.sum+=v;x.n++;x.last=v;recs++};
+    rows.slice(1).forEach(r=>{const day=csvDate(r[dc]||"");if(!day||day>today){bad++;return}
+      if(cols.length)cols.forEach(c=>add(day,c.f,c.h,num(r[c.i]??"")));
+      else{const h=String(r[ti]||""),f=csvField(h);if(f)add(day,f,h+" "+(H.find(x=>/unit/i.test(x))?r[H.findIndex(x=>/unit/i.test(x))]:""),num(r[vi]??""))}});
+    const touched=new Set(),seen=new Set();let days=0;
+    Object.entries(acc).forEach(([day,fs])=>{const ym=day.slice(0,7),dd=day.slice(8);M[ym]=M[ym]||{d:{}};M[ym].d=M[ym].d||{};const e={...(M[ym].d[dd]||{})},man=e.m||{};let ch=0;
+      Object.entries(fs).forEach(([f,x])=>{if(man[f])return;const v=SUM[f]?x.sum:f==="hr"?x.sum/x.n:x.last;e[f]=SUM[f]||f==="hr"?Math.round(v):r1(v);seen.add(f);ch=1});
+      if(ch){M[ym].d[dd]=e;touched.add(ym);days++}});
+    [...touched].sort().forEach(saveM);
+    const NM={w:"weight",wa:"waist",bf:"body fat",st:"steps",sl:"sleep",hr:"resting heart rate",pr:"protein",ae:"active calories",wo:"workout minutes"};
+    st.textContent=days?`Imported ${days} day${days>1?"s":""} of ${[...seen].map(f=>NM[f]).join(", ")}.`+(bad?` Skipped ${bad} row${bad>1?"s":""} without a readable past date.`:""):"Nothing was imported. Check that the file has dates and numbers.";
+    renderLog();toast(days?"CSV imported.":"Nothing new to import.");
+  }catch(e){st.textContent="Import failed: "+(e.message||e)}
+}
+$("cfile").addEventListener("change",ev=>{const f=ev.target.files[0];ev.target.value="";if(f)importCSV(f)});
 $("hfile2").addEventListener("change",ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;location.hash="#log";setTimeout(()=>$("hcard").scrollIntoView({block:"start"}),60);importHealth(f)});
 const drop=$("drop");["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("drag")}));
 ["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("drag")}));
