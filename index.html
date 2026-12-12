@@ -288,10 +288,11 @@ claude-share,claude-comment{--claude-color:#fff;--claude-background:#ffffff1f;--
 @media(min-width:861px){.timer{bottom:22px}}
 @media(max-width:860px){
 .tabs{display:none}
-.bnav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));transform:translateZ(0);will-change:transform}
-.bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:52px;justify-content:center;border-radius:12px}
+.bnav{display:grid;grid-template-columns:repeat(7,auto);justify-content:space-between;position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1px solid var(--line);padding:6px max(16px,calc(6px + env(safe-area-inset-right))) max(16px,calc(6px + env(safe-area-inset-bottom))) max(16px,calc(6px + env(safe-area-inset-left)));transform:translateZ(0);will-change:transform}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 3px;white-space:nowrap;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:52px;justify-content:center;border-radius:12px}
 .bnav a[aria-current=page]{color:var(--brand)}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:360px){.bnav{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.bnav a{font-size:10px;padding:0 1px}}
 .hg{grid-template-columns:minmax(0,1fr) 150px;gap:16px}
 main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 @media(max-width:520px){.w{padding:0 14px}.hg{grid-template-columns:minmax(0,1fr) 108px}.wk{gap:5px}.dy{min-height:76px;border-radius:12px}.dy .d2{font-size:21px}.fig{width:92px;height:64px}.fig svg{width:86px;height:58px}.ex h3{font-size:22px}.seg button{padding:0 11px}.card{padding:16px}.kpi .v{font-size:38px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi{padding:14px 16px}.chart{height:210px}}
