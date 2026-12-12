@@ -286,7 +286,7 @@ claude-share,claude-comment{--claude-color:#fff;--claude-background:#ffffff1f;--
 @media(min-width:861px){.timer{bottom:22px}}
 @media(max-width:860px){
 .tabs{display:none}
-.bnav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));transform:translateZ(0);will-change:transform}
 .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:52px;justify-content:center;border-radius:12px}
 .bnav a[aria-current=page]{color:var(--brand)}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -2479,6 +2479,9 @@ async function loadDb(){
   }catch(e){$("sync").textContent="Saved on this device";maybeSetup()}
 })();
 }
+/* iOS Safari sometimes leaves the fixed bottom bar unpainted until the first scroll: repaint it after load. */
+(()=>{const nb=document.getElementById("bnav"),kick=()=>{nb.style.display="none";void nb.offsetHeight;nb.style.display=""};
+  addEventListener("load",()=>{kick();setTimeout(kick,400)});addEventListener("pageshow",kick)})();
 </script>
 </body>
 </html>
