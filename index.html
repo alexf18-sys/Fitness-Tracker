@@ -271,7 +271,7 @@ claude-share,claude-comment{--claude-color:#fff;--claude-background:#ffffff1f;--
 .who button{border:0;background:transparent;color:#fff;font-weight:700;font-size:14px;min-height:34px;padding:0 14px;border-radius:999px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who button[aria-pressed=true]{background:#fff;color:var(--brand)}
 @media(max-width:520px){.sync{display:none}.who button{padding:0 10px;max-width:84px}}
-@media(max-width:860px){.cg{grid-template-columns:minmax(0,1fr)}.bnav a{font-size:12px}}
+@media(max-width:860px){.cg{grid-template-columns:minmax(0,1fr)}.bnav a{font-size:11px}}
 /* timer, toast, nav */
 .timer{position:fixed;left:50%;bottom:86px;transform:translate(-50%,calc(100% + 140px));visibility:hidden;background:var(--ink);color:var(--bg);border-radius:22px;padding:10px 10px 10px 14px;display:flex;gap:14px;align-items:center;box-shadow:0 12px 40px #0005;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s;z-index:5;width:max-content;max-width:calc(100% - 24px)}
 .timer.on{transform:translate(-50%,0);visibility:visible}
@@ -286,7 +286,7 @@ claude-share,claude-comment{--claude-color:#fff;--claude-background:#ffffff1f;--
 @media(min-width:861px){.timer{bottom:22px}}
 @media(max-width:860px){
 .tabs{display:none}
-.bnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:52px;justify-content:center;border-radius:12px}
 .bnav a[aria-current=page]{color:var(--brand)}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -294,6 +294,45 @@ claude-share,claude-comment{--claude-color:#fff;--claude-background:#ffffff1f;--
 main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 @media(max-width:520px){.w{padding:0 14px}.hg{grid-template-columns:minmax(0,1fr) 108px}.wk{gap:5px}.dy{min-height:76px;border-radius:12px}.dy .d2{font-size:21px}.fig{width:92px;height:64px}.fig svg{width:86px;height:58px}.ex h3{font-size:22px}.seg button{padding:0 11px}.card{padding:16px}.kpi .v{font-size:38px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi{padding:14px 16px}.chart{height:210px}}
 @media(max-width:600px){.tbl{font-size:13px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td:first-child{grid-column:1/-1;font-weight:700}.stack td:first-child::before{content:none}.stack td:last-child{grid-column:1/-1}.stack td:last-child::before{content:none}}
+/* exercise library */
+.xlay{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+.xmapc{position:sticky;top:76px;text-align:center}
+.bmap{width:100%;height:auto;display:block}
+.bmap .bd{fill:var(--tile);stroke:var(--line);stroke-width:1}
+.bmap .mu{fill:light-dark(#cfd6df,#2e3a4a);stroke:var(--card);stroke-width:.8;transition:fill .15s}
+.bmap .mu.s{fill:color-mix(in srgb,var(--brand) 42%,light-dark(#cfd6df,#2e3a4a))}
+.bmap .mu.p,.bmap .mu.sel{fill:var(--brand)}
+.bmap text{fill:var(--mute);font:600 9px "Instrument Sans",sans-serif}
+#xmap .mu{cursor:pointer}#xmap .mu:hover{fill:color-mix(in srgb,var(--brand) 60%,transparent)}#xmap .mu.sel:hover{fill:var(--brand)}
+.xmapl{color:var(--mute);font-size:14px;min-height:40px;display:flex;align-items:center;justify-content:center;gap:8px}
+.gh2{border:0;background:none;color:var(--brand);font-weight:700;font-size:14px;min-height:40px;padding:0 6px}
+.xf{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:6px}
+.xf input,.xf select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
+.xcount{color:var(--mute);font-size:14px;margin:0 0 8px}
+.xll{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.xll button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:8px 12px 8px 8px;min-height:64px}
+.xll button:hover{border-color:var(--brand)}
+.xt{flex:none;width:66px;height:46px;border-radius:10px;background:var(--tile);display:grid;place-items:center}
+.xt svg{width:60px;height:40px;fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}.xt svg .g{stroke:var(--brand);stroke-width:3.5}
+.xb{flex:1;min-width:0}.xb b{display:block;font-size:15px;line-height:1.25}.xb small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.xempty{color:var(--mute);padding:20px 4px}
+dialog#exd{width:min(620px,calc(100vw - 24px))}
+.xh{display:flex;justify-content:space-between;align-items:start;gap:12px}.xc{flex:none;min-height:40px;width:40px;padding:0}
+.xviz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:center;margin:14px 0 6px}
+.xviz .fig{width:100%;height:auto;aspect-ratio:3/2}.xviz .fig svg{width:92%;height:auto}
+.xleg{font-size:14px;color:var(--mute);margin:4px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.xleg .k{width:12px;height:12px;border-radius:4px;display:inline-block;background:var(--brand)}.xleg .k.s{background:color-mix(in srgb,var(--brand) 42%,light-dark(#cfd6df,#2e3a4a));margin-left:10px}
+#exd h3{font-size:22px;margin-top:6px}
+.xsteps{margin:8px 0 0;padding-left:22px;display:grid;gap:6px}.xsteps li{padding-left:4px}.xsteps li::marker{font-family:"Big Shoulders Display";font-weight:800;color:var(--brand)}
+.xtip{background:var(--tile);border-radius:14px;padding:12px 14px;margin:14px 0 0;font-size:15px}
+.anim svg>:not(.g){animation:rep 2.4s ease-in-out infinite}
+@keyframes rep{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#exd .bmap .mu.p{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+@media(max-width:860px){.xlay{grid-template-columns:minmax(0,1fr)}.xmapc{position:static}.xmapc .bmap{max-width:270px;margin:0 auto}}
+@media(min-width:861px){.tabs a svg{display:none}.tabs a{padding:8px 10px}}
+@media(max-width:520px){.xf{grid-template-columns:1fr 1fr}.xf input{grid-column:1/-1}.xviz{grid-template-columns:minmax(0,1fr)}.xviz .fig{max-width:240px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){.anim svg>*,#exd .bmap .mu{animation:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -403,6 +442,17 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 <div class="card"><h3>Session library</h3><p class="sub">Every workout the plan can use</p><div id="lib" class="split"></div></div>
 </div>
 </section>
+<section class="view" id="v-library" hidden>
+<div class="sh"><div><h2>Exercises</h2><p>How to do each lift, which muscles it works, and form videos.</p></div></div>
+<div class="xlay">
+<div class="card xmapc"><div id="xmap"></div><div class="xmapl" id="xmapl" aria-live="polite"></div></div>
+<div>
+<div class="xf"><input type="search" id="xq" placeholder="Search exercises or muscles" aria-label="Search exercises or muscles"><select id="xeq" aria-label="Equipment"><option value="">Any equipment</option><option value="bb">Barbell</option><option value="db">Dumbbell</option><option value="cb">Cable</option><option value="mc">Machine</option><option value="sm">Smith machine</option><option value="bw">Bodyweight</option><option value="kb">Kettlebell</option><option value="ot">Other</option><option value="cd">Cardio machine</option></select><select id="xmsel" aria-label="Muscle"><option value="">Any muscle</option><option value="abs">Abs</option><option value="biceps">Biceps</option><option value="calves">Calves</option><option value="chest">Chest</option><option value="forearms">Forearms</option><option value="fdelt">Front delts</option><option value="glutes">Glutes</option><option value="hams">Hamstrings</option><option value="adductors">Inner thighs</option><option value="lats">Lats</option><option value="lowback">Lower back</option><option value="obliques">Obliques</option><option value="quads">Quads</option><option value="rdelt">Rear delts</option><option value="sdelt">Side delts</option><option value="traps">Traps</option><option value="triceps">Triceps</option><option value="upback">Upper back</option></select></div>
+<div class="chipsel" role="group" aria-label="Body area" id="xcats"></div>
+<p class="xcount" id="xcount" aria-live="polite"></p>
+<ul class="xll" id="exlist"></ul>
+</div></div>
+</section>
 
 <section class="view" id="v-profile" hidden>
 <div class="sh"><div><h2>Profile</h2><p>Your targets drive the goal lines on the charts.</p></div></div>
@@ -478,7 +528,7 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 <div id="hrows"></div><button class="sb" type="button" id="hadd">+ Exercise</button>
 <p class="sub" id="hmsg" style="margin:10px 0 0;color:var(--red)"></p>
 <div class="acts"><button class="sb" type="button" id="hx">Cancel</button><button class="pb" type="submit">Save changes</button></div></form></dialog>
-<dialog class="dlg" id="sum"></dialog><dialog class="dlg" id="swd"></dialog>
+<dialog class="dlg" id="exd" aria-label="Exercise details"></dialog><dialog class="dlg" id="sum"></dialog><dialog class="dlg" id="swd"></dialog>
 <div class="timer" id="tm" role="timer"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#80808044" stroke-width="5"/><circle id="tr" cx="24" cy="24" r="20" fill="none" stroke="#4d74ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0"/></svg><div><span class="s">Rest</span><span class="t" id="tt">0:00</span></div><button id="tp">+30s</button><button class="x" id="tx">Skip</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -574,6 +624,152 @@ stair:{n:"StairMaster",m:"Stair climber, steady pace",s:1,r:"10 min",rest:0,w:0,
 const ALT={bench:["smbench","dbb","mcp"],idb:["mcp","dbb"],crow:["mrow","dbrow"],hsrow:["mrow","dbrow","crow"],lpd:["pull","mrow"],pull:["lpd"],dbsp:["msp"],clat:["dblat"],pec:["cfly"],
 ezc:["hamc","cabc"],idc:["hamc","cabc"],push:["ohte"],ohte:["push"],squat:["hack","smsq","gob"],lp:["hack"],rdl:["dbrdl","bext"],dl:["tbdl","rdl"],hip:["smhip","pthru"],bss:["lunge","gob"],
 slc:["llc"],llc:["slc"],calf:["scalf"],scalf:["calf"],ccr:["acm","hkr"],hkr:["ccr","acm"],cardA:["bikeA","stair"],cardC:["bikeA","stair"],cardB:["cardA","stair"]};
+/* ---------- exercise library ----------
+   One line per exercise: id|name|equipment|figure|category|primary muscles|secondary muscles|steps (;)|tip
+   Ids that already exist in EX keep their plan settings; new ids get sensible defaults below. */
+const LIBRAW=`bench|Barbell bench press|bb|bench|chest|chest|fdelt,triceps|Lie on the bench with your eyes under the bar and feet flat;Grip a little wider than your shoulders and pull your shoulder blades together;Lower the bar to mid-chest, then press up and slightly back|Keep your hips on the bench and your wrists stacked over your elbows.
+smbench|Smith machine bench press|sm|bench|chest|chest|fdelt,triceps|Set the bench so the bar lines up with mid-chest;Unrack with a grip a little wider than shoulders;Lower to your chest and press straight up|The fixed path lets you push hard without a spotter.
+dbb|Dumbbell bench press|db|bench|chest|chest|fdelt,triceps|Sit with dumbbells on your thighs, then lie back and bring them to your chest;Press up until your arms are straight, dumbbells nearly touching;Lower until you feel a stretch across your chest|Dumbbells let each arm work on its own and allow a deeper stretch.
+mcp|Machine chest press|mc|bench|chest|chest|fdelt,triceps|Set the seat so the handles are at mid-chest;Press the handles forward until your arms are straight;Return slowly until you feel a chest stretch|Great for pushing close to failure safely.
+incbb|Incline barbell bench press|bb|incline|chest|chest,fdelt|triceps|Set the bench to 30–45° and unrack the bar;Lower it to your upper chest;Press up over your collarbones|A lower incline keeps the focus on the upper chest.
+idb|Incline dumbbell press|db|incline|chest|chest,fdelt|triceps|Set the bench to 30° with dumbbells at chest level;Press up and slightly together over your upper chest;Lower until you feel a stretch|A low incline hits the upper chest without turning into a shoulder press.
+smincl|Smith machine incline press|sm|incline|chest|chest,fdelt|triceps|Put an incline bench under the Smith bar;Unrack and lower the bar to your upper chest;Press straight up|Line the bar up with your collarbones before you start.
+decl|Decline bench press|bb|bench|chest|chest|triceps,fdelt|Hook your legs under the pads on a decline bench;Lower the bar to your lower chest;Press back up over your chest|Have a spotter or use the Smith machine for this one.
+pushup|Push-up|bw|bench|chest|chest,triceps|fdelt,abs|Hands under your shoulders, body in a straight line;Lower until your chest nearly touches the floor;Push back up without letting your hips sag|Elevate your hands to make it easier, your feet to make it harder.
+dips|Chest dip|bw|pushdown|chest|chest,triceps|fdelt|Support yourself on the dip bars, arms straight;Lean forward and lower until your shoulders are just below your elbows;Press back up|Use the assisted dip machine if bodyweight is too much.
+pec|Pec deck fly|mc|pecdeck|chest|chest|fdelt|Sit with handles at chest height and a slight elbow bend;Bring the handles together in front of you;Open slowly until you feel a chest stretch|Think of hugging a tree; don't let your shoulders roll forward.
+cfly|Cable fly|cb|pecdeck|chest|chest|fdelt|Stand between the pulleys with a handle in each hand, slight lean forward;Bring your hands together in a wide arc in front of your chest;Open back up slowly|Keep the same elbow bend through the whole rep.
+lcfly|Low-to-high cable fly|cb|pecdeck|chest|chest,fdelt||Set both pulleys low;Sweep your hands up and together to eye level;Lower slowly|Targets the upper chest.
+hcfly|High-to-low cable fly|cb|pecdeck|chest|chest||Set both pulleys high;Sweep your hands down and together toward your hips;Return slowly|Targets the lower chest.
+dbfly|Dumbbell fly|db|pecdeck|chest|chest|fdelt|Lie on a flat bench with dumbbells above your chest, palms facing;Open your arms in a wide arc until you feel a stretch;Bring them back together over your chest|Go light; this is about the stretch, not the weight.
+lmpress|Landmine press|ot|ohp|chest|chest,fdelt|triceps,abs|Hold the end of a barbell anchored in a landmine at your shoulder;Press it up and forward until your arm is straight;Lower back to your shoulder|Friendly on the shoulders and works your core too.
+crow|Seated cable row|cb|row|back|lats,upback|biceps,rdelt,forearms|Sit tall with soft knees and grab the V handle;Pull the handle to your belly, driving your elbows back;Pause, then let your arms extend without rounding|Lead with your elbows and don't rock your torso.
+mrow|Machine row|mc|row|back|upback,lats|biceps,rdelt|Chest against the pad, grab the handles;Pull until your elbows pass your torso;Return until your arms are straight|Squeeze your shoulder blades together at the end of each rep.
+hsrow|Chest-supported row|mc|row|back|upback,lats|rdelt,biceps|Chest against the pad, grab the handles;Row back until your elbows pass your torso;Lower until your arms are straight|The pad stops you cheating, so every rep counts.
+dbrow|One-arm dumbbell row|db|row|back|lats,upback|biceps,rdelt|One knee and hand on a bench, back flat;Pull the dumbbell toward your hip;Lower until your arm is straight|Pull toward your hip, not your shoulder, to hit the lats.
+bbrow|Barbell bent-over row|bb|row|back|upback,lats|biceps,rdelt,lowback,hams|Hinge forward to about 45° with the bar hanging at your knees;Row the bar to your lower ribs;Lower under control|Keep your back flat; if it rounds, the weight is too heavy.
+tbar|T-bar row|ot|row|back|upback,lats|biceps,rdelt,lowback|Straddle the landmine or T-bar and grip the handle;Hinge forward with a flat back;Row the handle to your chest and lower slowly|A close neutral grip lets you go heavy safely.
+invrow|Inverted row|bw|row|back|upback,lats|biceps,rdelt,abs|Lie under a bar set at waist height in a rack;Grip it and keep your body straight from heels to head;Pull your chest to the bar|Walk your feet forward to make it easier.
+pull|Pull-up (assisted if needed)|bw|pullup|back|lats|biceps,upback,forearms,abs|Hang with hands just wider than your shoulders;Pull your chest toward the bar, elbows down;Lower all the way to a dead hang|Use the assist machine and lower the assist over time.
+chin|Chin-up|bw|pullup|back|lats,biceps|upback,forearms|Hang with palms facing you, shoulder-width;Pull until your chin clears the bar;Lower to a full hang|The underhand grip brings your biceps in more.
+lpd|Lat pulldown|mc|pulldown|back|lats|biceps,upback,rdelt|Sit with thighs under the pad and grip the bar wide;Pull the bar to your upper chest, elbows down and back;Let it rise slowly until your arms are straight|Lean back only slightly and pull with your elbows.
+cglpd|Close-grip lat pulldown|cb|pulldown|back|lats|biceps,upback|Attach a V handle and sit under the pad;Pull the handle to your upper chest;Return until your arms are straight|The neutral grip gives a long stretch for the lats.
+stap|Straight-arm pulldown|cb|pulldown|back|lats|triceps,abs|Stand facing a high pulley holding a bar or rope;With straight arms, sweep it down to your thighs;Let it rise back to eye level|Your elbows barely bend; it's a pure lat move.
+facepull|Face pull|cb|row|shoulders|rdelt,upback|traps|Set a rope at face height;Pull it toward your forehead, hands apart, elbows high;Return slowly|Great for shoulder health; go light and squeeze.
+shrug|Barbell shrug|bb|curl|back|traps|forearms|Hold a barbell at your thighs;Lift your shoulders straight up toward your ears;Pause, then lower|Straight up and down; no rolling.
+dbshrug|Dumbbell shrug|db|curl|back|traps|forearms|Hold dumbbells at your sides;Shrug your shoulders up toward your ears;Pause and lower slowly|Dumbbells let your arms hang naturally.
+rackpull|Rack pull|bb|hinge|back|lowback,traps,glutes|hams,forearms,upback|Set the bar on the rack pins just below your knees;Grip it, brace and flatten your back;Stand up tall, then lower to the pins|A shorter deadlift that builds your upper back and grip.
+bext|45° back extension|bw|hinge|back|lowback,glutes|hams|Hips on the pad, feet locked in;Lower your torso by bending at the hips;Rise until your body is straight|Hold a plate to your chest to make it harder.
+goodam|Good morning|bb|hinge|legs|hams,lowback|glutes|Bar on your upper back, soft knees;Push your hips back and lower your chest;Stand back up when you feel a hamstring stretch|Start light; your back stays flat the whole time.
+dbsp|Seated dumbbell shoulder press|db|ohp|shoulders|fdelt,sdelt|triceps,traps|Sit upright with dumbbells at shoulder height;Press up until your arms are nearly straight;Lower slowly back to ear level|Keep your ribs down and your back on the pad.
+msp|Machine shoulder press|mc|ohp|shoulders|fdelt,sdelt|triceps|Set the seat so handles start at shoulder height;Press up until your arms are straight;Lower under control|A safe way to train shoulders hard.
+ohpbb|Standing barbell overhead press|bb|ohp|shoulders|fdelt,sdelt|triceps,traps,abs|Bar at your collarbones, grip just outside shoulders;Brace your core and glutes and press overhead;Move your head through once the bar passes your face|Squeeze your glutes so your lower back doesn't arch.
+arnold|Arnold press|db|ohp|shoulders|fdelt,sdelt|triceps|Start with dumbbells at your chin, palms facing you;Rotate your palms forward as you press up;Reverse the motion on the way down|The rotation adds time under tension for the front delts.
+clat|Cable lateral raise|cb|lateral|shoulders|sdelt|traps|Stand side-on to a low pulley, handle in your far hand;Raise your arm out to the side to shoulder height;Lower under control|Lead with your elbow and stop at shoulder height.
+dblat|Dumbbell lateral raise|db|lateral|shoulders|sdelt|traps|Stand with dumbbells at your sides;Raise them out to shoulder height, elbows soft;Lower slowly|Pour the water out of a jug at the top.
+mlat|Machine lateral raise|mc|lateral|shoulders|sdelt||Sit with pads against your outer arms;Raise your arms out to shoulder height;Lower slowly|Lets you focus on the side delts without swinging.
+dbfront|Dumbbell front raise|db|lateral|shoulders|fdelt|chest|Hold dumbbells in front of your thighs;Raise one or both to shoulder height;Lower slowly|Your front delts already work hard on pressing days.
+cyr|Cable Y-raise|cb|lateral|shoulders|sdelt,traps|rdelt|Hold handles from two low pulleys crossed in front of you;Raise your arms up and out into a Y;Lower slowly|Light weight and a slow tempo work best.
+uprow|Cable upright row|cb|lateral|shoulders|sdelt,traps|biceps|Hold a bar from a low pulley at your thighs;Pull it up to chest height, elbows high and wide;Lower slowly|Stop at chest height to protect your shoulders.
+rpec|Reverse pec deck|mc|pecdeck|shoulders|rdelt|upback,traps|Face the pad with handles at shoulder height;Sweep your arms back in a wide arc;Return slowly|Keep your elbows soft and lead with the backs of your hands.
+dbrdelt|Bent-over reverse fly|db|row|shoulders|rdelt|upback|Hinge forward with dumbbells hanging below your chest;Raise them out to the sides;Lower slowly|Think of pushing the dumbbells away from each other.
+ezc|EZ-bar curl|bb|curl|arms|biceps|forearms|Hold the bar on the angled grips, arms straight;Curl it up by bending only at your elbows;Lower all the way down slowly|Keep your elbows pinned at your sides.
+bbcurl|Barbell curl|bb|curl|arms|biceps|forearms|Hold a barbell with an underhand grip;Curl it to your shoulders;Lower slowly to straight arms|No swinging; if you need to swing, go lighter.
+dbcurl|Dumbbell curl|db|curl|arms|biceps|forearms|Hold dumbbells at your sides, palms forward;Curl them up, keeping your elbows still;Lower slowly|Turn your pinky up a little at the top for a stronger squeeze.
+hamc|Hammer curl|db|curl|arms|biceps,forearms||Hold dumbbells with palms facing each other;Curl them up, keeping your palms facing in;Lower slowly|Builds the outer arm and forearm.
+idc|Incline dumbbell curl|db|curl|arms|biceps|forearms|Lie back on a 45° bench, arms hanging;Curl both dumbbells without moving your upper arms;Lower to a full stretch|The stretch at the bottom is the point; go light.
+preach|Preacher curl|mc|curl|arms|biceps|forearms|Rest your upper arms on the preacher pad;Curl the bar or handles up;Lower almost to straight arms|Don't fully lock out at the bottom with heavy weight.
+conc|Concentration curl|db|curl|arms|biceps||Sit and brace your elbow against your inner thigh;Curl the dumbbell toward your shoulder;Lower slowly|Strict and simple; squeeze hard at the top.
+cabc|Cable curl|cb|curl|arms|biceps|forearms|Hold a straight bar from a low pulley;Curl it up to your chest;Lower slowly|The cable keeps tension on at the bottom of the rep.
+bayc|Bayesian cable curl|cb|curl|arms|biceps||Face away from a low pulley, handle in one hand behind you;Curl forward while your arm stays behind your body;Return slowly|Trains the biceps at a long, stretched length.
+revc|Reverse curl|bb|curl|arms|forearms,biceps||Hold an EZ bar with an overhand grip;Curl it up, keeping your wrists straight;Lower slowly|Builds the top of your forearms.
+wristc|Wrist curl|db|curl|arms|forearms||Rest your forearms on a bench, wrists over the edge;Curl your wrists up;Lower to a stretch|High reps work well here.
+push|Triceps rope pushdown|cb|pushdown|arms|triceps||Face a high pulley holding the rope, elbows at your sides;Push down until your arms are straight, spreading the rope;Let it rise until your forearms pass parallel|Only your forearms move; elbows stay glued to your ribs.
+barpd|Straight-bar pushdown|cb|pushdown|arms|triceps||Hold a straight bar from a high pulley;Push it down until your arms are straight;Let it rise to chest height|Lets you go a little heavier than the rope.
+ohte|Overhead cable triceps extension|cb|ohext|arms|triceps||Face away from the pulley with the rope behind your head;Extend your arms forward and up until straight;Let your hands come back slowly|Keep your elbows pointing forward, close to your head.
+dbohe|Overhead dumbbell extension|db|ohext|arms|triceps||Hold one dumbbell overhead with both hands;Lower it behind your head by bending your elbows;Extend back up|Keep your elbows pointing up, not out.
+skull|EZ-bar skull crusher|bb|bench|arms|triceps||Lie on a bench holding an EZ bar above your chest;Bend your elbows to lower it toward your forehead;Extend back up|Let the bar drift slightly behind your head for more stretch.
+cgbp|Close-grip bench press|bb|bench|arms|triceps,chest|fdelt|Grip the bar about shoulder-width;Lower to your lower chest with elbows tucked;Press up|A heavy triceps builder that also trains your chest.
+kick|Triceps kickback|db|pushdown|arms|triceps||Hinge forward with your upper arm by your side;Straighten your arm back behind you;Return slowly|Your upper arm stays still; only your forearm moves.
+bdip|Bench dip|bw|pushdown|arms|triceps|chest,fdelt|Hands on a bench behind you, legs out front;Lower until your elbows reach 90°;Press back up|Bend your knees to make it easier.
+farmer|Farmer carry|db|curl|full|forearms,traps|abs,obliques,glutes|Pick up heavy dumbbells at your sides;Walk tall with short, quick steps;Set them down under control|Builds grip, core and posture all at once.
+squat|Barbell back squat|bb|squat|legs|quads,glutes|adductors,hams,lowback,abs|Bar on your upper back, feet shoulder-width, toes slightly out;Brace your core and sit down between your heels;Go to at least parallel, then drive up through mid-foot|Knees track over toes; keep your chest up.
+fsq|Front squat|bb|squat|legs|quads|glutes,abs,upback|Rest the bar on the front of your shoulders, elbows high;Sit straight down, chest tall;Drive back up|More quads and less back strain than a back squat.
+smsq|Smith machine squat|sm|squat|legs|quads,glutes|adductors,hams|Set the bar on your upper back, feet slightly forward;Lower until your thighs are parallel;Press up through your heels|Feet forward puts more work on the glutes.
+hack|Hack squat|mc|squat|legs|quads|glutes,adductors|Back against the pad, shoulders under the pads;Lower until your knees pass 90°;Press back up|Great for building quads safely.
+gob|Goblet squat|db|squat|legs|quads,glutes|abs,adductors|Hold one dumbbell at your chest;Squat down between your knees;Stand back up|A perfect way to learn the squat.
+lp|Leg press|mc|legpress|legs|quads,glutes|adductors,hams|Sit with your back flat and feet shoulder-width on the platform;Lower until your knees reach about 90°;Press back up without locking your knees|Don't let your lower back peel off the seat.
+lext|Leg extension|mc|ext|legs|quads||Sit with the pad on your lower shins;Straighten your legs fully;Lower slowly|Squeeze for a second at the top.
+bss|Bulgarian split squat|db|split|legs|quads,glutes|adductors,hams|Rear foot on a bench, front foot about two feet ahead;Lower until your back knee nearly touches the floor;Drive up through your front heel|Lean forward for more glutes, stay upright for more quads.
+lunge|Walking lunge|db|split|legs|quads,glutes|hams,adductors|Hold dumbbells at your sides;Step forward and lower your back knee toward the floor;Push through your front foot into the next step|Take long steps for glutes, shorter for quads.
+rlunge|Reverse lunge|db|split|legs|quads,glutes|hams|Stand with dumbbells at your sides;Step back and lower your back knee;Return to standing|Easier on the knees than forward lunges.
+stepup|Step-up|db|split|legs|quads,glutes|hams|Stand facing a box or bench at knee height;Step up and drive through your front heel to stand tall;Step down with control|Don't push off your back foot.
+smsplit|Smith machine split squat|sm|split|legs|quads,glutes|hams|Stand in a split stance under the Smith bar;Lower your back knee toward the floor;Press back up|The fixed bar helps you balance.
+sumodl|Sumo deadlift|bb|hinge|legs|glutes,adductors,quads|hams,lowback,traps|Wide stance, toes out, grip inside your knees;Push your knees out and keep your chest up;Stand up by pushing the floor apart|Shorter pull, more hips and less lower back.
+dl|Conventional deadlift|bb|hinge|legs|glutes,hams,lowback|quads,traps,forearms,upback|Bar over mid-foot, grip just outside your legs;Brace, flatten your back and pull the slack out of the bar;Push the floor away and stand tall, then lower the same way|The bar stays touching your legs the whole way.
+tbdl|Trap bar deadlift|ot|hinge|legs|glutes,quads,hams|lowback,traps,forearms|Stand inside the trap bar and grip the handles;Brace and flatten your back;Drive up through your legs to stand|Easier on the back than a straight bar.
+rdl|Romanian deadlift|bb|hinge|legs|hams,glutes|lowback,forearms,upback|Stand tall with the bar at your hips, soft knees;Push your hips back, sliding the bar down your thighs;Stop at a strong hamstring stretch, then stand up|The bar stays on your legs and your back never rounds.
+dbrdl|Dumbbell Romanian deadlift|db|hinge|legs|hams,glutes|lowback,forearms|Hold dumbbells in front of your thighs;Push your hips back, lowering them down your legs;Stand up when you feel the stretch|Same move as the barbell version, easier to set up.
+slrdl|Single-leg Romanian deadlift|db|hinge|legs|hams,glutes|lowback,abs|Hold a dumbbell in one hand, stand on the opposite leg;Hinge forward as your free leg rises behind you;Return to standing|Light weight; balance is half the exercise.
+slc|Seated leg curl|mc|scurl|legs|hams|calves|Sit with the pad just above your heels;Curl your heels down and back as far as you can;Return slowly|Lean forward slightly for a bigger hamstring stretch.
+llc|Lying leg curl|mc|lcurl|legs|hams|calves|Lie face down with the pad above your heels;Curl your heels toward your glutes;Lower slowly|Keep your hips pressed into the pad.
+nordic|Nordic curl|bw|lcurl|legs|hams||Kneel with your heels locked under a pad;Lower your body forward as slowly as you can;Catch yourself with your hands and push back up|Very hard; just lowering slowly is great progress.
+adduct|Hip adduction machine|mc|scurl|legs|adductors||Sit with pads on your inner knees, legs apart;Squeeze your legs together;Open slowly|Inner-thigh strength helps your squat.
+abduct|Hip abduction machine|mc|scurl|glutes|glutes||Sit with pads on your outer knees;Push your legs apart;Return slowly|Lean forward a little to target the glutes more.
+hip|Hip thrust|mc|hip|glutes|glutes|hams,quads|Upper back on a bench, bar or pad across your hips;Drive your hips up until your body is flat from knees to shoulders;Lower with control|Tuck your chin and ribs and finish with your glutes.
+smhip|Smith machine hip thrust|sm|hip|glutes|glutes|hams|Back on a bench, Smith bar padded across your hips;Drive your hips up;Lower slowly|The fixed bar makes setup quick.
+gbridge|Glute bridge|bw|hip|glutes|glutes|hams|Lie on your back, knees bent, feet flat;Drive your hips up and squeeze your glutes;Lower slowly|Add a dumbbell or band when it gets easy.
+ckick|Cable glute kickback|cb|hip|glutes|glutes|hams|Attach an ankle strap at a low pulley;Kick your leg straight back, squeezing your glute;Return slowly|Keep your lower back still.
+pthru|Cable pull-through|cb|hinge|glutes|glutes,hams|lowback|Face away from a low pulley holding a rope between your legs;Hinge forward, letting the rope pull through;Drive your hips forward to stand|Teaches the hip hinge with little back load.
+kbswing|Kettlebell swing|kb|hinge|full|glutes,hams|lowback,abs,fdelt|Hike the kettlebell back between your legs;Snap your hips forward to float it to chest height;Let it swing back and repeat|It's a hip snap, not a squat or a front raise.
+calf|Standing calf raise|mc|calf|legs|calves||Shoulders under the pads, balls of your feet on the edge;Rise as high as you can onto your toes;Lower until your heels drop below the step|Pause one second at the bottom; no bouncing.
+scalf|Seated calf raise|mc|scalf|legs|calves||Knees under the pad, balls of your feet on the plate;Raise your heels as high as possible;Lower to a deep stretch|The bent knee targets the deeper calf muscle.
+lpcalf|Leg press calf raise|mc|legpress|legs|calves||Sit in the leg press with the balls of your feet on the bottom edge;Push through your toes to extend your ankles;Lower to a stretch|Keep the safeties on and your knees soft.
+ccr|Cable crunch|cb|crunch|core|abs|obliques|Kneel facing a high pulley, rope beside your head;Crunch down, bringing your ribs toward your hips;Return slowly|Round your spine; your hips stay still.
+acm|Ab crunch machine|mc|crunch|core|abs|obliques|Sit and hold the handles or pads;Crunch forward, curling your ribs down;Return slowly|Exhale hard as you crunch.
+hkr|Hanging knee raise|bw|knee|core|abs|obliques,forearms|Support yourself on the captain's chair or hang from a bar;Raise your knees toward your chest, curling your pelvis;Lower slowly without swinging|Curling your pelvis up is what works the abs.
+hlr|Hanging leg raise|bw|knee|core|abs|obliques,forearms|Hang from a bar with straight legs;Raise your legs to hip height or higher;Lower slowly|Harder than knee raises; keep the swing out.
+plank|Plank|bw|crunch|core|abs|obliques,fdelt|Forearms on the floor, body straight from head to heels;Squeeze your glutes and brace your abs;Hold without letting your hips sag|Quality beats time; stop when your form breaks.
+splank|Side plank|bw|crunch|core|obliques|abs,glutes|Lie on your side on one forearm;Lift your hips so your body is straight;Hold, then switch sides|Stack your feet, or stagger them to make it easier.
+deadbug|Dead bug|bw|crunch|core|abs||Lie on your back with arms up and knees over hips;Lower one arm and the opposite leg toward the floor;Return and switch sides|Keep your lower back pressed into the floor.
+abwheel|Ab wheel rollout|ot|crunch|core|abs|lats,obliques|Kneel holding the wheel under your shoulders;Roll forward as far as you can control;Pull back with your abs|Keep your hips tucked so your back doesn't arch.
+pallof|Pallof press|cb|row|core|obliques,abs||Stand side-on to a cable at chest height;Press the handle straight out from your chest;Hold, resist the twist, and bring it back|An anti-rotation move that protects your back.
+wchop|Cable woodchop|cb|lateral|core|obliques|abs,fdelt|Set a cable high and stand side-on;Pull it diagonally down across your body;Return slowly|Rotate through your torso, not your arms.
+rtwist|Russian twist|bw|crunch|core|obliques|abs|Sit leaning back, feet up or on the floor;Rotate side to side, touching the floor;Keep your chest tall|Hold a plate to make it harder.
+dsit|Decline sit-up|bw|crunch|core|abs|obliques|Hook your feet on a decline bench;Lower back until you're nearly flat;Curl back up|Hold a plate on your chest to add load.
+bicyc|Bicycle crunch|bw|crunch|core|obliques,abs||Lie on your back, hands by your head;Bring one elbow toward the opposite knee as you extend the other leg;Switch sides in a slow pedal|Slow and controlled beats fast.
+mtn|Mountain climbers|bw|split|cardio|abs|quads,fdelt|Start in a push-up position;Drive one knee toward your chest;Switch legs quickly|Keep your hips level.
+cardA|Incline treadmill walk|cd|tread|cardio|quads,glutes,calves|hams|Set a 10–12% incline at about 3 mph;Walk tall without holding the rails;Keep a pace where you can talk in short sentences|Letting go of the rails makes it count.
+zone2|Zone 2 cardio|cd|tread|cardio|quads,glutes|calves|Pick a walk, bike or StairMaster;Settle into a pace where you can still talk in full sentences;Hold it for the whole block|Builds your aerobic base and helps recovery.
+hiit|Bike intervals|cd|bike|cardio|quads,glutes|hams,calves|Warm up 5 minutes easy;Do 8 rounds of 30 seconds hard and 90 seconds easy;Cool down 3 minutes|Hard means hard; easy means truly easy.
+bikeA|Stationary bike|cd|bike|cardio|quads|glutes,calves|Set the seat so your knee is slightly bent at the bottom;Pedal at a steady pace;Keep your upper body relaxed|Easy on the joints.
+stair|StairMaster|cd|tread|cardio|glutes,quads|calves|Set a steady speed;Stand tall and step through your whole foot;Hold the rails only for balance|Leaning on the rails cuts the work in half.
+rower|Rowing machine|cd|row|cardio|lats,quads,glutes|upback,biceps,hams|Push with your legs first;Then lean back slightly and pull the handle to your ribs;Reverse the order on the way back|Legs, body, arms; then arms, body, legs.
+abike|Assault bike|cd|bike|cardio|quads,glutes|fdelt,lats|Push and pull the handles while you pedal;Go all out for short bursts;Recover between rounds|Brutal for intervals.
+ellip|Elliptical|cd|tread|cardio|quads,glutes|hams,calves|Set a resistance you can hold;Push and pull the handles as you stride;Keep a steady pace|Low impact for easy days.
+rope|Jump rope|ot|tread|cardio|calves|quads,fdelt|Hold the handles at hip height;Jump an inch off the floor as the rope passes;Land softly on the balls of your feet|Short rounds add up fast.
+sprint|Treadmill sprints|cd|tread|cardio|quads,glutes,hams|calves|Warm up 5 minutes;Sprint 20 seconds, then walk 60 to 90 seconds;Repeat 6 to 10 times|Straddle the belt between sprints if your treadmill is slow to change speed.
+ski|Ski erg|cd|pulldown|cardio|lats,triceps|abs,glutes|Stand facing the machine, arms up;Pull the handles down while hinging at the hips;Return tall|Great upper-body cardio.
+sled|Sled push|ot|tread|full|quads,glutes|calves,fdelt,abs|Hold the sled poles low with arms straight;Drive with short, powerful steps;Keep your back flat|Heavy and short, or lighter and longer.
+dbthr|Dumbbell thruster|db|squat|full|quads,glutes,fdelt|triceps,abs|Hold dumbbells at your shoulders;Squat down, then drive up and press them overhead in one move;Lower to your shoulders and repeat|A full-body conditioning favorite.
+burpee|Burpee|bw|squat|full|quads,chest|fdelt,triceps,abs|Squat down and put your hands on the floor;Jump your feet back, then forward;Jump up with your arms overhead|Step instead of jumping to make it easier.
+slam|Medicine ball slam|ot|ohp|full|lats,abs|fdelt,glutes|Lift a slam ball overhead;Slam it down as hard as you can;Catch it on the bounce and repeat|Use your whole body, not just your arms.
+ropes|Battle ropes|ot|lateral|full|fdelt,sdelt|abs,forearms,quads|Hold one rope end in each hand, knees bent;Make fast, alternating waves;Keep it going for 20 to 30 seconds|Small and fast beats big and slow.
+boxjump|Box jump|bw|squat|full|quads,glutes|calves,hams|Stand facing a sturdy box;Swing your arms and jump up, landing softly;Step down, don't jump down|Pick a box you know you can land on.
+mob|Mobility flow|bw|split|full|hams,glutes|quads,lowback,upback|Hip flexor stretch, 45 seconds each side;Hamstring stretch, 45 seconds each side;Thoracic rotations, 10 each side|Breathe slowly and never stretch into pain.
+walk|Easy walk or bike|cd|tread|cardio|quads,calves|glutes|Pick a flat treadmill or bike;Keep an easy, comfortable pace;Use it to recover|Easy means you could hold a conversation.`;
+const MUS={chest:"Chest",fdelt:"Front delts",sdelt:"Side delts",rdelt:"Rear delts",biceps:"Biceps",triceps:"Triceps",forearms:"Forearms",abs:"Abs",obliques:"Obliques",traps:"Traps",lats:"Lats",upback:"Upper back",lowback:"Lower back",glutes:"Glutes",quads:"Quads",hams:"Hamstrings",adductors:"Inner thighs",calves:"Calves"};
+const EQN={bb:"Barbell",db:"Dumbbell",cb:"Cable",mc:"Machine",sm:"Smith machine",bw:"Bodyweight",kb:"Kettlebell",ot:"Other",cd:"Cardio machine"};
+const CATN={chest:"Chest",back:"Back",shoulders:"Shoulders",arms:"Arms",legs:"Legs",glutes:"Glutes",core:"Core",cardio:"Cardio",full:"Full body"};
+const LIB=LIBRAW.split("\n").map(l=>{const [id,n,eq,fig,cat,p,s,st,tip]=l.split("|");return {id,n,eq,fig,cat,p:p.split(",").filter(Boolean),s:(s||"").split(",").filter(Boolean),st:(st||"").split(";").filter(Boolean),tip:tip||""}});
+const LIBM=Object.fromEntries(LIB.map(x=>[x.id,x]));
+/* Give library-only exercises plan settings so they can be added to a workout */
+LIB.forEach(x=>{if(!F[x.id])F[x.id]=x.fig;if(EX[x.id])return;
+  const heavy=x.eq==="bb"||x.eq==="sm"||x.eq==="ot"&&/deadlift|row|press/i.test(x.n);
+  if(x.cat==="cardio"||x.eq==="cd"){EX[x.id]={n:x.n,m:EQN[x.eq],s:1,r:"15 min",rest:0,w:0,u:"none"};return}
+  if(x.eq==="bw"){EX[x.id]={n:x.n,m:EQN.bw,s:3,r:x.cat==="core"?"12–15":"8–12",rest:60,w:0,u:"bodyweight"};return}
+  const w={bb:65,sm:65,db:20,cb:30,mc:50,kb:25,ot:45}[x.eq];
+  EX[x.id]={n:x.n,m:EQN[x.eq],s:heavy?4:3,r:heavy?"6–8":x.cat==="core"?"12–15":"10–12",rest:heavy?150:75,w,...(x.eq==="db"?{u:"lb each"}:{})}});
 const SES={
 A:{n:"Upper A",t:"Strength",k:"Up A",x:["bench","crow","dbsp","lpd","clat","ezc","push","cardA"]},
 B:{n:"Lower A",t:"Squat focus",k:"Lo A",x:["squat","rdl","lp","slc","calf","ccr","cardB"]},
@@ -732,8 +928,8 @@ function plateSvg(done,tot,label){
 }
 
 /* ---------- tabs ---------- */
-const ICON={today:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',progress:'<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>',log:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',coach:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
-const TABS=[["today","Today"],["progress","Progress"],["coach","Coach"],["log","Log"],["plan","Plan"],["profile","Profile"]];
+const ICON={today:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',progress:'<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>',log:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',coach:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/>',library:'<path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5z"/><path d="M12 6v14"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
+const TABS=[["today","Today"],["progress","Progress"],["coach","Coach"],["log","Log"],["plan","Plan"],["library","Exercises"],["profile","Profile"]];
 let tab="today";
 function nav(){const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:"today";
   const a=TABS.map(([k,n])=>`<a href="#${k}"${k===tab?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n}</a>`).join("");
@@ -744,10 +940,47 @@ function nav(){const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:"toda
   if(tab==="coach")renderCoach();
   if(tab==="log")renderLog();
   if(tab==="plan")renderPlan();
+  if(tab==="library")renderLib();
   if(tab==="profile")renderProfile();
   window.scrollTo(0,0);
 }
+/* ---------- exercise library: body map + list + detail ---------- */
+const BODY='<circle class="bd" cx="50" cy="13" r="9"/><path class="bd" d="M44 21h12l1 6 14 4q7 3 8 11l3 28 4 30-2 12h-6l-2-12-4-28-2-14-2 40 2 10-4 42v38l-10 2-2-40-3-38h-2l-3 38-2 40-10-2v-38l-4-42 2-10-2-40-2 14-4 28-2 12h-6l-2-12 4-30 3-28q1-8 8-11l14-4z"/>';
+const MAPF={side:[["fdelt",'<ellipse cx="32" cy="36" rx="6" ry="6"/>'],["sdelt",'<ellipse cx="24.5" cy="41" rx="3.6" ry="6.5"/>'],["chest",'<path d="M49 33H37q-5 4-4 12 6 6 16 4z"/>'],["biceps",'<ellipse cx="24" cy="57" rx="3.8" ry="9"/>'],["forearms",'<ellipse cx="20" cy="85" rx="3.4" ry="12" transform="rotate(8 20 85)"/>'],["obliques",'<path d="M35 55l6 2v34l-5 3q-3-19-1-39z"/>'],["quads",'<ellipse cx="38.5" cy="126" rx="7" ry="20"/>'],["adductors",'<path d="M46.5 107l2 5-.5 26-4-9z"/>'],["calves",'<ellipse cx="38" cy="167" rx="4.5" ry="13"/>']],
+  mid:[["abs",'<rect x="43" y="53" width="14" height="41" rx="4"/>']]};
+const MAPB={side:[["rdelt",'<ellipse cx="31" cy="37" rx="6.5" ry="6"/>'],["upback",'<path d="M46 43l-9-7-3 10 11 8z"/>'],["lats",'<path d="M33 48l12 8 2 22-9 8q-6-20-5-38z"/>'],["triceps",'<ellipse cx="24" cy="56" rx="4" ry="10"/>'],["forearms",'<ellipse cx="20" cy="85" rx="3.4" ry="12" transform="rotate(8 20 85)"/>'],["glutes",'<ellipse cx="42" cy="110" rx="8.5" ry="9.5"/>'],["hams",'<ellipse cx="39" cy="137" rx="7" ry="17"/>'],["calves",'<ellipse cx="38" cy="166" rx="5.5" ry="12.5"/>']],
+  mid:[["traps",'<path d="M43 22h14l7 9-10 12-4 12-4-12-10-12z"/>'],["lowback",'<rect x="43" y="80" width="14" height="18" rx="4"/>']]};
+function bodyMap(p,s,sel){const cls=m=>"mu"+(p.includes(m)?" p":s.includes(m)?" s":"")+(sel===m?" sel":"");
+  const sh=(m,svg)=>svg.replace(/^<(\w+)/,`<$1 class="${cls(m)}" data-m="${m}"`);
+  const fig=(M,x,lab)=>{const side=M.side.map(([m,v])=>sh(m,v)).join("");return `<g transform="translate(${x} 0)">${BODY}${side}<g transform="translate(100 0) scale(-1 1)">${side}</g>${M.mid.map(([m,v])=>sh(m,v)).join("")}<text x="50" y="203" text-anchor="middle">${lab}</text></g>`};
+  return `<svg class="bmap" viewBox="0 0 212 208" role="img" aria-label="Muscles worked: ${esc([...p,...s].map(m=>MUS[m]).join(", ")||"none selected")}">${fig(MAPF,0,"Front")}${fig(MAPB,112,"Back")}</svg>`}
+let xq="",xcat="",xeq="",xmus="";
+const inPlan=()=>new Set(Object.values(SES).flatMap(v=>v.x));
+function renderLib(){
+  const plan=inPlan(),q=xq.trim().toLowerCase();
+  const r=LIB.filter(x=>(!xcat||x.cat===xcat)&&(!xeq||x.eq===xeq)&&(!xmus||x.p.includes(xmus)||x.s.includes(xmus))&&(!q||(x.n+" "+[...x.p,...x.s].map(m=>MUS[m]).join(" ")+" "+EQN[x.eq]).toLowerCase().includes(q)));
+  if(xmus)r.sort((a,b)=>b.p.includes(xmus)-a.p.includes(xmus));
+  $("xmap").innerHTML=bodyMap(xmus?[xmus]:[],[],xmus);
+  $("xmapl").innerHTML=xmus?`Showing <b>${esc(MUS[xmus])}</b> <button class="gh2" data-xmus="">Clear</button>`:"Tap a muscle to see what trains it";
+  $("xcats").innerHTML=[["","All"],...Object.entries(CATN)].map(([k,n])=>`<button type="button" data-xcat="${k}" aria-pressed="${xcat===k}">${n}</button>`).join("");
+  $("xeq").value=xeq;$("xmsel").value=xmus;
+  $("xcount").textContent=r.length+(r.length===1?" exercise":" exercises");
+  $("exlist").innerHTML=r.length?r.map(x=>`<li><button data-xd="${x.id}"><span class="xt"><svg viewBox="0 0 120 80" aria-hidden="true">${FIG[x.fig]||""}</svg></span><span class="xb"><b>${esc(x.n)}${plan.has(x.id)?'<em class="tag">In your plan</em>':""}</b><small>${esc(EQN[x.eq])} · ${esc(x.p.map(m=>MUS[m]).join(", "))}${xmus&&!x.p.includes(xmus)?" (also "+esc(MUS[xmus].toLowerCase())+")":""}</small></span></button></li>`).join(""):`<li class="xempty">No exercises match. <button class="gh2" data-xreset="1">Clear filters</button></li>`}
+function openEx(id){const x=LIBM[id],e=EX[id],s=sched(),sid=curId(s),has=sid?new Set(list(sid).flatMap(z=>[z.id,z.o])):new Set();
+  $("exd").innerHTML=`<div class="xh"><div><h2>${esc(x.n)}</h2><p class="sub" style="margin:4px 0 0">${esc(EQN[x.eq])} · ${esc(CATN[x.cat])}${e?" · "+e.s+" × "+esc(e.r):""}</p></div><button class="sb xc" data-xclose="1" aria-label="Close">✕</button></div>
+<div class="xviz"><div class="fig anim"><svg viewBox="0 0 120 80" aria-hidden="true">${FIG[x.fig]||""}</svg></div>${bodyMap(x.p,x.s,"")}</div>
+<p class="xleg"><span class="k p"></span>Main: ${esc(x.p.map(m=>MUS[m]).join(", "))}${x.s.length?`<span class="k s"></span>Also: ${esc(x.s.map(m=>MUS[m]).join(", "))}`:""}</p>
+<h3>How to do it</h3><ol class="xsteps">${x.st.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
+${x.tip?`<p class="xtip"><b>Tip.</b> ${esc(x.tip)}</p>`:""}
+<div class="acts" style="flex-wrap:wrap"><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.n+" proper form")}" target="_blank" rel="noopener">Watch form videos ↗</a>
+${sid&&e?(has.has(id)?`<span class="sub" style="margin:0">In today's ${esc(SES[sid].n)}</span>`:`<button class="pb" data-xadd="${id}">Add to ${esc(SES[sid].n)}</button>`):""}</div>`;
+  $("exd").showModal()}
 addEventListener("hashchange",nav);
+$("xmap").addEventListener("click",ev=>{const m=ev.target.closest("[data-m]");if(m){xmus=xmus===m.dataset.m?"":m.dataset.m;renderLib()}});
+$("xq").addEventListener("input",ev=>{xq=ev.target.value;renderLib()});
+$("xeq").addEventListener("change",ev=>{xeq=ev.target.value;renderLib()});
+$("xmsel").addEventListener("change",ev=>{xmus=ev.target.value;renderLib()});
+$("exd").addEventListener("click",ev=>{if(ev.target===ev.currentTarget)ev.currentTarget.close()});
 
 /* ---------- today ---------- */
 function renderToday(){
@@ -1390,6 +1623,12 @@ document.addEventListener("click",ev=>{
     S[k][ED.e]=c;if(d.rm||d.rp==="0")ED=null;renderToday();saveS(id);return}
   if(d.sw&&id){openSwap(id,d.sw);return}
   if(d.addex&&id){openAdd(id);return}
+  if(d.xd){openEx(d.xd);return}
+  if(d.xclose){$("exd").close();return}
+  if(d.xcat!==undefined){xcat=d.xcat;renderLib();return}
+  if(d.xmus!==undefined){xmus=d.xmus;renderLib();return}
+  if(d.xreset){xq=xcat=xeq=xmus="";$("xq").value="";renderLib();return}
+  if(d.xadd&&id&&EX[d.xadd]){Wk.add={...(Wk.add||{})};Wk.add[id]=[...new Set([...(Wk.add[id]||[]),d.xadd])];saveWk();$("exd").close();renderToday();toast(EX[d.xadd].n+" added to "+SES[id].n+".");return}
   if(t.id==="logx"){if(demo){toast("Turn off sample data to log your own.");return}openOther();return}
   if(d.delx){if(confirmDel(t))return;delWorkout("x",d.wk,d.delx);return}
   if(d.delp){if(confirmDel(t))return;delWorkout("p",d.wk,d.delp);return}
