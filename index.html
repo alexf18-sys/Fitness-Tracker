@@ -202,6 +202,7 @@ dialog.dlg::backdrop{background:#0008}
 .file{display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed var(--line);border-radius:16px;min-height:96px;padding:16px;text-align:center;color:var(--mute);font-weight:600;cursor:pointer;transition:border-color .15s}
 .file:hover,.file.drag{border-color:var(--brand);color:var(--brand)}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
+.hpick{display:inline-flex;align-items:center;cursor:pointer;position:relative}.hpick input{position:absolute;width:1px;height:1px;opacity:0}.hpick:focus-within{outline:2px solid var(--brand);outline-offset:2px}
 .prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;background:var(--brand);width:0}
 .pl{list-style:none;margin:0;padding:0}
@@ -413,7 +414,7 @@ dialog#exd{width:min(620px,calc(100vw - 24px))}
 </div>
 <div class="row"><button class="pb" type="submit">Save check-in</button><span class="sub" id="fmsg"></span></div>
 </form>
-<div class="card"><h3>Import from Apple Health</h3><p class="sub">Brings in weight, body fat, waist, steps, sleep, resting heart rate, active calories, protein and Apple Fitness workouts from the last 12 months.</p>
+<div class="card" id="hcard"><h3>Import from Apple Health</h3><p class="sub">Brings in weight, body fat, waist, steps, sleep, resting heart rate, active calories, protein and Apple Fitness workouts from the last 12 months.</p>
 <ol class="steps">
 <li>On your iPhone, open <b>Health</b> and tap your profile picture.</li>
 <li>Tap <b>Export All Health Data</b>, then <b>Export</b>.</li>
@@ -479,7 +480,8 @@ dialog#exd{width:min(620px,calc(100vw - 24px))}
 <div class="row"><button class="pb" type="submit">Save names</button></div></form>
 <div class="card"><h3>Your data</h3><p class="sub">Everything syncs to your Claude account when you're signed in, and is kept on this device as a backup.</p>
 <div class="row"><button class="sb" type="button" id="copy">Copy all data</button><button class="sb" type="button" id="demo">Preview with sample data</button><button class="pb" type="button" id="inst" hidden>Install as app</button></div>
-<p class="sub" style="margin-top:14px">Apple Health can't sync live with a web page, so import a fresh export every week or two. Imports only add or update days.</p></div>
+<p class="sub" style="margin-top:14px">Apple Health can't sync live with a web page, so import a fresh export every week or two. Imports only add or update days.</p>
+<div class="row"><label class="sb hpick"><input type="file" id="hfile2" accept=".zip,.xml,application/zip,text/xml">Import Apple Health export.zip</label></div></div>
 </div>
 </section>
 </main>
@@ -2016,6 +2018,7 @@ async function importHealth(file){
   }catch(e){st.textContent="Import failed: "+(e.message||e);pg.hidden=true}
 }
 $("hfile").addEventListener("change",ev=>{const f=ev.target.files[0];if(f)importHealth(f);ev.target.value=""});
+$("hfile2").addEventListener("change",ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;location.hash="#log";setTimeout(()=>$("hcard").scrollIntoView({block:"start"}),60);importHealth(f)});
 const drop=$("drop");["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("drag")}));
 ["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("drag")}));
 drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)importHealth(f)});
