@@ -18,3 +18,39 @@ A single-file workout and body-composition tracker (`index.html`) that runs as a
 ## Using it
 
 The app is published as a Claude artifact. Share the artifact from Claude with the other family's Claude account, giving them access that lets them contribute, so their login can post to the shared leaderboard. Changes in this repo go live after republishing `index.html` to the artifact.
+
+## Working on the code
+
+The published page is one self-contained file, `index.html`, built from `src/`:
+
+- `src/app.html`: the page, with placeholders for the parts below.
+- `src/exercises.txt`: the exercise database, one exercise per line: `id|name|equipment|figure|body area|main muscles|helper muscles|steps;separated;by;semicolons|tip`.
+- `src/art/*.jpg`: the header photos and badges, inlined as base64.
+
+Edit the files in `src/`, then rebuild:
+
+```bash
+python3 build.py
+```
+
+`python3 build.py --check` exits with an error if `index.html` doesn't match `src/`.
+
+## Tests
+
+The browser tests in `tests/` drive the real page with Playwright (Chromium) and fail on a non-zero exit, a timeout, or any page error. Screenshots go to `tests/out/`, which git ignores.
+
+```bash
+npm install
+```
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm test
+```
+
+Run only some tests by passing part of their names, for example `node tests/run-all.js favorites swap`. To test another copy of the page, set `APP`, for example `APP=file:///path/to/index.html npm test`.
+
+Saved data has a version number (`SCHEMA` in the code). When the shape of saved data changes, bump it and add an upgrade step to `MIG`, so older data is converted when the app loads.

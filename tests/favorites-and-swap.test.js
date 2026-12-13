@@ -1,0 +1,28 @@
+// favorites-and-swap
+const {APP}=require('./env');
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();
+const c=await b.newContext({...devices['iPhone 13'],colorScheme:'dark',deviceScaleFactor:1});const p=await c.newPage();
+p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto(APP);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('prefs','{"sex":"m","days":[1,1,1,1,1,1,1]}')});await p.reload();await p.waitForTimeout(600);
+await p.evaluate(()=>location.hash='#library');await p.waitForTimeout(300);
+console.log('lib',await p.textContent('#xcount'));
+await p.selectOption('#xeq','bd');await p.waitForTimeout(200);console.log('band',await p.textContent('#xcount'));
+await p.selectOption('#xeq','fp');await p.waitForTimeout(200);console.log('fp',await p.textContent('#xcount'));
+await p.selectOption('#xeq','home');await p.waitForTimeout(200);console.log('home',await p.textContent('#xcount'));
+await p.selectOption('#xeq','');await p.fill('#xq','bike');await p.waitForTimeout(200);console.log('bike',await p.textContent('#xcount'));
+await p.fill('#xq','Band face pull');await p.waitForTimeout(200);
+await p.click('#exlist [data-xd]');await p.waitForTimeout(300);
+await p.click('#exd [data-fav]');await p.waitForTimeout(300);console.log('favbtn',await p.textContent('#exd [data-fav]'),await p.evaluate(()=>JSON.parse(localStorage.getItem('prefs')||'{}').fav));
+await p.screenshot({path:'d-fav.png'});
+await p.click('#exd [data-xclose]');await p.fill('#xq','');await p.click('#xcats [data-xcat="fav"]');await p.waitForTimeout(200);console.log('favs',await p.textContent('#xcount'),await p.textContent('#exlist'));
+await p.evaluate(()=>location.hash='#today');await p.waitForTimeout(400);
+const nsw=await p.$$eval('#list .swb[data-sw]',a=>a.length),nex=await p.$$eval('#list .ex',a=>a.length);console.log('swap buttons',nsw,'of',nex);
+await p.click('#list .swb[data-sw]');await p.waitForTimeout(300);
+console.log('swap opts',await p.$$eval('#swd [data-alt]',a=>a.length),await p.$$eval('#swd h3',a=>a.map(x=>x.textContent)));
+await p.fill('#addq','rear delts');await p.waitForTimeout(200);console.log('rear delts visible',await p.$$eval('#swd [data-alt]',a=>a.filter(x=>!x.hidden).length));
+await p.fill('#addq','band chest press');await p.waitForTimeout(200);await p.click('#swd [data-alt="nbchest"]');await p.waitForTimeout(300);
+console.log('first ex now',await p.textContent('#list .ex h3'),'|',await p.textContent('#list .ex .chips'));
+await p.click('#list [data-addex]');await p.waitForTimeout(300);console.log('add h3',await p.$$eval('#swd h3',a=>a.map(x=>x.textContent)));
+await p.fill('#addq','fitness+ hiit');await p.waitForTimeout(200);await p.click('#swd [data-add="nfphiit"]');await p.waitForTimeout(300);
+console.log('has fp',await p.evaluate(()=>[...document.querySelectorAll('#list .ex')].map(x=>x.querySelector('h3').textContent+' '+x.querySelector('.chips').textContent.trim()).filter(t=>/Fitness/.test(t))));
+await b.close()})();
