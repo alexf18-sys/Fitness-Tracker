@@ -333,6 +333,7 @@ main.w{padding-bottom:150px}html{scroll-padding-bottom:96px}}
 .xb{flex:1;min-width:0}.xb b{display:block;font-size:15px;line-height:1.25}.xb small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
 .xempty{color:var(--mute);padding:20px 4px}
 dialog#exd{width:min(620px,calc(100vw - 24px))}
+.fvb{margin:10px 0 0;min-height:38px}.fvb[aria-pressed=true]{border-color:var(--brand)}.fvs{color:var(--brand)}
 .xh{display:flex;justify-content:space-between;align-items:start;gap:12px}.xc{flex:none;min-height:40px;width:40px;padding:0}
 .xviz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:center;margin:14px 0 6px}
 .xviz .fig{width:100%;height:auto;aspect-ratio:3/2}.xviz .fig svg{width:92%;height:auto}
@@ -470,7 +471,7 @@ dialog#exd{width:min(620px,calc(100vw - 24px))}
 <div class="xlay">
 <div class="card xmapc"><div id="xmap"></div><div class="xmapl" id="xmapl" aria-live="polite"></div></div>
 <div>
-<div class="xf"><input type="search" id="xq" placeholder="Search exercises or muscles" aria-label="Search exercises or muscles"><select id="xeq" aria-label="Equipment"><option value="">Any equipment</option><option value="bb">Barbell</option><option value="db">Dumbbell</option><option value="cb">Cable</option><option value="mc">Machine</option><option value="sm">Smith machine</option><option value="bw">Bodyweight</option><option value="kb">Kettlebell</option><option value="ot">Other</option><option value="cd">Cardio machine</option></select><select id="xmsel" aria-label="Muscle"><option value="">Any muscle</option><option value="abs">Abs</option><option value="biceps">Biceps</option><option value="calves">Calves</option><option value="chest">Chest</option><option value="forearms">Forearms</option><option value="fdelt">Front delts</option><option value="glutes">Glutes</option><option value="hams">Hamstrings</option><option value="adductors">Inner thighs</option><option value="lats">Lats</option><option value="lowback">Lower back</option><option value="obliques">Obliques</option><option value="quads">Quads</option><option value="rdelt">Rear delts</option><option value="sdelt">Side delts</option><option value="traps">Traps</option><option value="triceps">Triceps</option><option value="upback">Upper back</option></select></div>
+<div class="xf"><input type="search" id="xq" placeholder="Search exercises or muscles" aria-label="Search exercises or muscles"><select id="xeq" aria-label="Equipment"><option value="">Any equipment</option><option value="bb">Barbell</option><option value="db">Dumbbell</option><option value="cb">Cable</option><option value="mc">Machine</option><option value="sm">Smith machine</option><option value="bw">Bodyweight</option><option value="kb">Kettlebell</option><option value="ot">Other</option><option value="cd">Cardio machine</option><option value="bd">Resistance band</option><option value="fp">Apple Fitness+</option><option value="home">At home (no machines)</option></select><select id="xmsel" aria-label="Muscle"><option value="">Any muscle</option><option value="abs">Abs</option><option value="biceps">Biceps</option><option value="calves">Calves</option><option value="chest">Chest</option><option value="forearms">Forearms</option><option value="fdelt">Front delts</option><option value="glutes">Glutes</option><option value="hams">Hamstrings</option><option value="adductors">Inner thighs</option><option value="lats">Lats</option><option value="lowback">Lower back</option><option value="obliques">Obliques</option><option value="quads">Quads</option><option value="rdelt">Rear delts</option><option value="sdelt">Side delts</option><option value="traps">Traps</option><option value="triceps">Triceps</option><option value="upback">Upper back</option></select></div>
 <div class="chipsel" role="group" aria-label="Body area" id="xcats"></div>
 <p class="xcount" id="xcount" aria-live="polite"></p>
 <ul class="xll" id="exlist"></ul>
@@ -1527,17 +1528,193 @@ versa|VersaClimber|cd|stair|cardio|quads,glutes,lats|calves,fdelt|Clip your feet
 jacob|Jacob's ladder|cd|stair|cardio|quads,glutes|lats,calves|Grip the rails and climb the moving rungs;Keep your hips square;Set the pace by how fast you climb|Self-paced, so effort controls speed.
 arcf|Arc trainer|cd|ellip|cardio|quads,glutes|hams,calves|Step on and grip the handles;Push the pedals through the arc;Raise resistance or incline to make it harder|Easy on the knees.
 swing2|Double kettlebell swing|kb|kbswing|full|glutes,hams|lowback,abs|Hike two kettlebells back between your legs;Snap your hips to float them to chest height;Let them swing back and repeat|Wider stance gives the bells room.
-mbrot|Medicine ball rotational throw|ot|wchop|core|obliques|glutes,fdelt|Stand side-on to a wall with a medicine ball;Rotate and throw it hard into the wall;Catch and repeat|Power comes from the hips.`;
+mbrot|Medicine ball rotational throw|ot|wchop|core|obliques|glutes,fdelt|Stand side-on to a wall with a medicine ball;Rotate and throw it hard into the wall;Catch and repeat|Power comes from the hips.
+nbchest|Band chest press|bd|cfly|chest|chest|fdelt,triceps|Anchor the band behind you at chest height and hold a handle in each hand;Step forward until the band is taut, elbows bent at your sides;Press both hands straight ahead until your arms are long;Return slowly against the pull of the band|Stagger your feet so the band pulls you back, not over.
+nbfly|Band chest fly|bd|cfly|chest|chest|fdelt|Anchor the band behind you at chest height;Start with arms wide and a soft bend in the elbows;Hug your hands together in front of your chest;Open back up slowly until you feel a stretch|Keep the elbow bend fixed, like hugging a tree.
+nbincfly|Band low-to-high fly|bd|lcfly|chest|chest|fdelt|Anchor the band low behind you;Hold the handles down by your hips, palms forward;Sweep your hands up and together to eye level;Lower slowly|Targets the upper chest.
+nbpush|Band push-up|bd|pushup|chest|chest|triceps,fdelt|Loop the band across your upper back and pin each end under your hands;Set up in a push-up position;Lower your chest to the floor;Press up against the band to straight arms|Adds the most resistance at the top, where push-ups are easiest.
+nbrow|Band seated row|bd|crow|back|upback,lats|biceps,rdelt|Sit with legs straight and loop the band around your feet;Hold the ends with arms long and chest tall;Pull your hands to your ribs and squeeze your shoulder blades;Return slowly|Lead with your elbows, not your hands.
+nbbrow|Band bent-over row|bd|bbrow|back|upback,lats|biceps,rdelt|Stand on the band with feet hip-width apart;Hinge forward to about 45 degrees with a flat back;Row both hands to your lower ribs;Lower with control|
+nbpull|Band lat pulldown|bd|lpd|back|lats|biceps,upback|Anchor the band high on a door or bar;Kneel facing it with arms reaching up;Pull your elbows down to your sides;Let your arms rise slowly|Think about putting your elbows in your back pockets.
+nbsapull|Band straight-arm pulldown|bd|stap|back|lats|triceps|Anchor the band high;Stand facing it, arms straight out at shoulder height;Sweep your hands down to your thighs keeping arms straight;Return slowly|
+nbpa|Band pull-apart|bd|rdfly|shoulders|rdelt,upback|traps|Hold the band in front of your chest with straight arms, hands shoulder-width;Pull your hands apart until the band touches your chest;Squeeze your shoulder blades;Return slowly|Great as a warm-up before pressing.
+nbfp|Band face pull|bd|facepull|shoulders|rdelt,upback|traps|Anchor the band at face height;Hold the ends with palms facing in;Pull toward your forehead, hands finishing beside your ears;Return slowly|
+nbohp|Band overhead press|bd|ohp|shoulders|fdelt,sdelt|triceps|Stand on the band and hold the ends at your shoulders;Brace your core;Press straight overhead;Lower to your shoulders|
+nblat|Band lateral raise|bd|lateral|shoulders|sdelt|traps|Stand on the middle of the band and hold an end in each hand;Raise your arms out to the sides to shoulder height;Lower slowly|Slight bend in the elbows, lead with the elbows.
+nbfront|Band front raise|bd|front|shoulders|fdelt|sdelt|Stand on the band, handles at your thighs;Raise your arms straight ahead to shoulder height;Lower slowly|
+nbupr|Band upright row|bd|uprow|shoulders|sdelt,traps|biceps|Stand on the band with a narrow grip;Pull your hands up along your body to chest height, elbows high;Lower slowly|Stop at chest height if your shoulders pinch.
+nbext|Band external rotation|bd|extrot|shoulders|rdelt|upback|Anchor the band at elbow height beside you;Hold it with the far hand, elbow pinned to your side at 90 degrees;Rotate your forearm outward;Return slowly|Light band, slow reps. This protects the rotator cuff.
+nbshrug|Band shrug|bd|shrug|back|traps|forearms|Stand on the band and hold the ends at your sides;Shrug your shoulders straight up toward your ears;Pause, then lower|
+nbcurl|Band biceps curl|bd|curl|arms|biceps|forearms|Stand on the band, palms forward;Curl your hands to your shoulders keeping elbows at your sides;Lower slowly|
+nbham|Band hammer curl|bd|curl|arms|biceps,forearms||Stand on the band, palms facing each other;Curl up without twisting your wrists;Lower slowly|
+nbpd|Band triceps pushdown|bd|pushdown|arms|triceps||Anchor the band high;Hold the ends with elbows pinned to your sides;Push down until your arms are straight;Return to 90 degrees|
+nbohe|Band overhead triceps extension|bd|ohte|arms|triceps||Stand on one end of the band and hold the other behind your head;Keep your elbow pointing up;Straighten your arm overhead;Lower behind your head|
+nbkick|Band triceps kickback|bd|kick|arms|triceps||Stand on the band and hinge forward;Pin your elbow by your side;Straighten your arm back;Return slowly|
+nbsq|Band squat|bd|squat|legs|quads,glutes|hams|Stand on the band with feet shoulder-width;Hold the ends at your shoulders;Squat down until thighs are about parallel;Stand up against the band|
+nbfsq|Band front squat|bd|fsq|legs|quads|glutes,abs|Stand on the band and hold the ends crossed at your collarbones;Keep your chest up;Squat deep, then drive up|
+nbdl|Band deadlift|bd|dl|legs|glutes,hams|lowback,quads|Stand on the band with feet hip-width;Hinge down and grab the ends outside your knees;Stand tall by driving your hips forward;Lower with a flat back|
+nbrdl|Band Romanian deadlift|bd|rdl|legs|hams,glutes|lowback|Stand on the band, ends in your hands;Push your hips back with soft knees and a flat back;Stop when you feel a hamstring stretch;Drive your hips forward to stand|
+nbgm|Band good morning|bd|goodam|legs|hams,lowback|glutes|Stand on the band and loop it behind your neck;Hinge forward with a flat back;Return to standing|
+nbsplit|Band split squat|bd|bss|legs|quads,glutes|hams|Stand on the band with your front foot;Hold the ends at your shoulders;Lower your back knee toward the floor;Drive up through the front foot|
+nblunge|Band reverse lunge|bd|lunge|legs|quads,glutes|hams|Stand on the band with one foot, ends at your shoulders;Step the other foot back into a lunge;Return to standing|
+nbwalk|Mini-band lateral walk|bd|abduct|glutes|glutes|quads|Place a mini band around your knees or ankles;Sit into a quarter squat;Step sideways, keeping tension on the band;Go the same number of steps each way|
+nbmon|Mini-band monster walk|bd|abduct|glutes|glutes|quads|Place a mini band around your ankles;Sit into a quarter squat;Walk forward and diagonally with wide steps;Then walk backward|
+nbclam|Band clamshell|bd|abduct|glutes|glutes||Lie on your side with knees bent and a mini band above your knees;Keep your feet together;Lift your top knee as high as you can without rolling back;Lower slowly|
+nbbridge|Band glute bridge|bd|bridge|glutes|glutes|hams|Lie on your back with a mini band above your knees;Push your knees out against the band;Drive your hips up and squeeze;Lower slowly|
+nbht|Band hip thrust|bd|hip|glutes|glutes|hams|Sit with your upper back on a bench, band across your hips pinned under your hands or to the floor;Drive your hips up until level;Squeeze at the top, then lower|
+nbkick2|Band glute kickback|bd|ckick|glutes|glutes|hams|Loop a band around one foot and anchor it low, or hold it on all fours;Kick the leg straight back;Squeeze your glute, then return|
+nbabd|Band standing hip abduction|bd|abduct|glutes|glutes||Loop a mini band around your ankles;Hold onto something for balance;Lift one leg out to the side;Return slowly|
+nbadd|Band hip adduction|bd|adduct|legs|adductors||Anchor the band low beside you and loop it around the near ankle;Pull that leg across in front of the other;Return slowly|
+nbcurlh|Band lying hamstring curl|bd|lcurl|legs|hams|calves|Anchor the band low and loop it around your ankles;Lie face down;Curl your heels toward your glutes;Lower slowly|
+nblegext|Band leg extension|bd|ext|legs|quads||Sit on a chair with the band anchored behind the chair leg and looped around your ankle;Straighten your knee;Lower slowly|
+nbcalf|Band calf raise|bd|calf|legs|calves||Sit with legs straight and loop the band around the ball of your foot;Hold the ends;Point your toes against the band;Return slowly|
+nbpallof|Band Pallof press|bd|pallof|core|obliques,abs||Anchor the band at chest height beside you;Hold it at your chest with both hands;Press straight out and resist the twist;Bring it back to your chest|
+nbchop|Band woodchop|bd|wchop|core|obliques|abs,sdelt|Anchor the band high to one side;Pull it diagonally down across your body to the opposite hip;Rotate through your trunk;Return slowly|
+nbcrunch|Band kneeling crunch|bd|ccr|core|abs||Anchor the band high;Kneel and hold it beside your head;Crunch your ribs toward your hips;Return slowly|
+nbdb|Band dead bug|bd|deadbug|core|abs||Anchor the band behind your head and hold it with straight arms over your chest;Lower opposite arm and leg slowly;Return and switch sides|
+nbthr|Band thruster|bd|thr|full|quads,glutes,fdelt|triceps|Stand on the band, ends at your shoulders;Squat down;Drive up and press the band overhead in one move|
+nbswim|Band good-morning-to-row|bd|bbrow|full|hams,upback|lats,biceps|Stand on the band and hinge forward;Row the band to your ribs;Stand up and repeat|
+nbpulla|Band-assisted pull-up|bd|pullup|back|lats|biceps,upback|Loop a heavy band over the bar and put one knee or foot in it;Hang with straight arms;Pull your chin over the bar;Lower slowly|Use lighter bands as you get stronger.
+nbdip|Band-assisted dip|bd|dip|chest|triceps,chest|fdelt|Stretch a band across the dip handles and kneel on it;Lower until your shoulders are just below your elbows;Press up|
+nhdecpush|Decline push-up|bw|pushup|chest|chest,fdelt|triceps|Feet on a chair or bench, hands on the floor;Lower your chest;Press up|Targets the upper chest.
+nhdiam|Diamond push-up|bw|pushup|arms|triceps|chest|Hands together under your chest, thumbs and index fingers touching;Lower your chest to your hands;Press up|
+nhpike|Pike push-up|bw|pushup|shoulders|fdelt|triceps|Start in a downward-dog shape, hips high;Bend your elbows to lower your head toward the floor;Press back up|
+nhchdip|Chair dip|bw|bdip|arms|triceps|chest,fdelt|Hands on the edge of a sturdy chair behind you;Lower until your elbows are at 90 degrees;Press up|Keep your back close to the chair.
+nhdoorrow|Doorway row|bw|invrow|back|upback,lats|biceps|Stand in a doorway and hold both sides of the frame;Lean back with straight arms;Pull your chest to the frame;Lower slowly|
+nhtblrow|Table inverted row|bw|invrow|back|upback,lats|biceps|Lie under a sturdy table and grip the edge;Keep your body straight;Pull your chest to the table;Lower slowly|Check the table can hold your weight first.
+nhtowel|Towel row|bw|dbrow|back|upback,lats|biceps|Loop a towel around a pole or door handle;Hold both ends and lean back;Pull yourself in;Lower slowly|
+nhsup|Superman|bw|bext|back|lowback,glutes|upback|Lie face down with arms overhead;Lift your arms, chest and legs off the floor;Hold for 2 seconds;Lower|
+nhyw|Prone Y-T-W raise|bw|yraise|shoulders|rdelt,upback|traps|Lie face down;Raise your arms into a Y, then a T, then a W;Squeeze your shoulder blades each time|
+nhairsq|Air squat|bw|squat:bw|legs|quads,glutes|hams|Feet shoulder-width;Sit your hips back and down;Go as low as you can with heels down;Stand up|
+nhjsq|Jump squat|bw|jump|legs|quads,glutes|calves|Squat down;Jump as high as you can;Land softly and go straight into the next rep|
+nhwall|Wall sit|bw|squat:bw|legs|quads|glutes|Back flat on a wall;Slide down until your thighs are parallel to the floor;Hold|Hold for time, 30 to 60 seconds.
+nhlat|Side lunge|bw|lunge|legs|adductors,quads|glutes|Step wide to one side;Sit back into that hip with the other leg straight;Push back to center|
+nhbss|Bulgarian split squat (bodyweight)|bw|bss|legs|quads,glutes|hams|Back foot on a chair or couch;Lower your back knee toward the floor;Drive up through the front heel|
+nhstep|Step-up (bodyweight)|bw|stepup|legs|quads,glutes|hams|Step onto a sturdy step or chair;Drive through the top foot to stand tall;Step down slowly|
+nhsl|Single-leg glute bridge|bw|bridge|glutes|glutes|hams|Lie on your back, one foot planted, other leg up;Drive your hips up;Lower slowly|
+nhslrdl|Single-leg Romanian deadlift (bodyweight)|bw|slrdl|legs|hams,glutes|lowback|Stand on one leg;Hinge forward reaching toward the floor, back leg rising;Return to standing|
+nhcalf|Single-leg calf raise|bw|calf|legs|calves||Stand on one foot on a step edge;Rise onto your toes;Lower your heel below the step|
+nhcrawl|Bear crawl|bw|mtn|full|abs,fdelt|quads|Hands and knees, knees an inch off the floor;Crawl forward moving opposite hand and foot;Keep your back flat|
+nhinch|Inchworm|bw|mtn|full|abs,hams|fdelt|Stand and fold forward, hands to the floor;Walk your hands out to a plank;Walk your feet up to your hands|
+nhplank|Forearm plank|bw|plank|core|abs|obliques,lowback|Forearms on the floor, elbows under shoulders;Body straight from head to heels;Hold|
+nhshtap|Plank shoulder tap|bw|mtn|core|abs,obliques|fdelt|Start in a high plank;Tap one shoulder with the opposite hand;Keep your hips still;Alternate|
+nhhollow|Hollow hold|bw|deadbug|core|abs||Lie on your back;Lift your shoulders and legs off the floor, lower back pressed down;Hold|
+nhvup|V-up|bw|legraise|core|abs|obliques|Lie flat with arms overhead;Lift your legs and chest together and reach for your toes;Lower slowly|
+nhbird|Bird dog|bw|deadbug|core|abs,lowback|glutes|On hands and knees;Reach one arm forward and the opposite leg back;Hold, then switch|
+nhskat|Skater jumps|bw|jump|cardio|glutes,quads|calves|Leap sideways onto one foot;Swing the other leg behind;Leap back the other way|
+nhhk|High knees|bw|jjack|cardio|quads|abs,calves|Run in place;Drive your knees up to hip height;Pump your arms|
+nhbk|Butt kicks|bw|jjack|cardio|hams|calves|Jog in place;Kick your heels up toward your glutes|
+nhsjack|Seal jacks|bw|jjack|cardio|chest,sdelt|calves|Jumping jack, but clap your arms in front of you;Open them wide on each jump|
+nhsq|Squat thrust|bw|burpee|cardio|quads,abs|chest|Squat and place your hands on the floor;Jump your feet back to a plank;Jump them back in and stand|A burpee without the push-up and jump.
+nhstair|Stair climbing|bw|stair|cardio|quads,glutes|calves|Walk up a flight of stairs at a brisk pace;Walk down carefully;Repeat for time|
+nhshadow|Shadow boxing|bw|thr|cardio|fdelt|abs,calves|Stand in a boxing stance;Throw jabs, crosses and hooks at the air;Stay light on your feet|
+nhdance|Dance workout|bw|jjack|cardio|quads|calves,abs|Put on a follow-along dance video or music;Keep moving for the whole song set|
+ncroad|Road cycling|ot|bike|cardio|quads|glutes,calves,hams|Ride outdoors at a steady effort;Hold a pace where you can still talk in short sentences|Wear a helmet. Count it toward your weekly cardio minutes.
+ncmtb|Mountain biking|ot|bike|cardio|quads,glutes|hams,calves|Ride trails at a comfortable pace;Stand for climbs, sit for flats|
+ncspin|Indoor cycling class|cd|bike|cardio|quads|glutes,calves|Set the saddle at hip height;Follow the instructor's cadence and resistance calls|
+ncspz2|Stationary bike, zone 2|cd|bike|cardio|quads|glutes|Ride at an easy, steady effort;You should be able to talk in full sentences;Keep it going 30 to 60 minutes|Builds your aerobic base.
+nchill|Bike hill climb intervals|cd|bike|cardio|quads,glutes|hams|Raise the resistance high for 2 minutes;Spin easy for 2 minutes;Repeat 5 to 8 times|
+nctabata|Bike Tabata sprints|cd|bike|cardio|quads|glutes|Sprint as hard as you can for 20 seconds;Rest or spin easy for 10 seconds;Repeat 8 rounds|
+ncrecint|Recumbent bike intervals|cd|bike|cardio|quads|glutes|Pedal at a moderate pace;Every 3 minutes, push hard for 1 minute|Easy on the back and knees.
+ncebike|E-bike commute|ot|bike|cardio|quads|calves|Ride with low motor assist for more work|
+ncrun|Outdoor run|ot|sprint|cardio|quads,calves|hams,glutes|Run at an easy conversational pace;Land under your hips with short quick steps|
+ncinterval|Run intervals|ot|sprint|cardio|quads,hams|calves,glutes|Run fast for 1 minute;Walk or jog for 2 minutes;Repeat 6 to 10 times|
+nctempo|Tempo run|ot|sprint|cardio|quads,calves|hams|Warm up 10 minutes;Run comfortably hard for 15 to 20 minutes;Cool down|
+nchill2|Hill sprints|ot|sprint|cardio|glutes,quads|hams,calves|Sprint up a short hill for 10 to 15 seconds;Walk back down;Repeat 6 to 10 times|
+ncwalk|Brisk walk|ot|tread|cardio|quads|calves,glutes|Walk at a pace that raises your breathing;Swing your arms|Easy to recover from and great for steps.
+nchike|Hiking|ot|tread|cardio|quads,glutes|calves|Pick a trail with some climbing;Keep a steady pace uphill|
+ncruck|Rucking|ot|tread|cardio|quads,glutes|traps,upback|Walk with a weighted backpack, starting at 10 to 20 lb;Stand tall with shoulders back|
+ncinc|Treadmill 12-3-30|cd|tread|cardio|glutes,calves|hams|Set the incline to 12 and speed to 3 mph;Walk for 30 minutes without holding the rails|
+nctint|Treadmill sprint intervals|cd|sprint|cardio|quads,hams|calves|Sprint 30 seconds;Step to the sides or walk for 90 seconds;Repeat 8 times|
+ncswim|Lap swimming|ot|rower|cardio|lats,upback|chest,quads|Swim at a steady pace;Rest at the wall as needed|
+ncrowint|Rowing intervals|cd|rower|cardio|lats,quads|upback,glutes|Row hard for 500 m;Row easy for 2 minutes;Repeat 4 to 6 times|Push with legs, then lean back, then pull.
+ncrowss|Rowing, steady state|cd|rower|cardio|lats,quads|upback|Row 20 to 30 minutes at an easy pace;About 20 to 24 strokes per minute|
+ncellint|Elliptical intervals|cd|ellip|cardio|quads,glutes|hams|Go hard for 1 minute;Easy for 2 minutes;Repeat 8 times|
+ncski|SkiErg|cd|ski|cardio|lats,triceps|abs|Pull the handles down with straight-ish arms;Hinge at the hips with each pull|
+ncstair|StairMaster intervals|cd|stair|cardio|glutes,quads|calves|Climb fast for 1 minute;Slow down for 1 minute;Repeat 10 times|
+ncbox|Boxing class|ot|thr|cardio|fdelt,abs|calves|Wrap your hands;Follow the combinations on the bag or pads|
+nckick|Kickboxing|ot|thr|cardio|glutes,abs|fdelt,quads|Throw punch and kick combinations;Keep your guard up between moves|
+nctennis|Tennis or pickleball|ot|sprint|cardio|quads|fdelt,calves|Play a match or rally for time|
+ncbball|Basketball|ot|jump|cardio|quads,calves|glutes|Play pickup or shoot around|
+ncsoccer|Soccer|ot|sprint|cardio|quads,hams|calves|Play a match or run drills|
+ncclimb|Rock climbing or bouldering|ot|pullup|full|lats,forearms|biceps,upback|Climb routes at your level;Rest between climbs|
+ncyoga|Yoga|bw|mob|full|abs|hams,glutes|Follow a class or video;Move with your breath|Good on rest days.
+ncpil|Pilates|bw|deadbug|core|abs|glutes,obliques|Follow a mat class or video;Move slowly with control|
+ncstretch|Stretching and mobility|bw|mob|full|hams|glutes|Hold each stretch 30 seconds;Breathe slowly|
+nfphiit|Apple Fitness+ HIIT|fp|burpee|cardio|quads,glutes|abs,chest|Open the Fitness app on iPhone or Apple TV;Choose HIIT and pick a length;Start it with your Apple Watch so it counts|Shows up in Apple Health, so the import picks it up.
+nfpstr|Apple Fitness+ Strength|fp|thr|full|quads,chest|upback,glutes|Open the Fitness app and choose Strength;Pick a total-body, upper or lower class;Grab the dumbbells the trainer lists|
+nfpcore|Apple Fitness+ Core|fp|mtn|core|abs|obliques|Open the Fitness app and choose Core;Pick a 10 or 20 minute class|Easy to add after a lifting session.
+nfpcyc|Apple Fitness+ Cycling|fp|bike|cardio|quads|glutes,calves|Open the Fitness app and choose Cycling;Follow the cadence and resistance on screen|
+nfptread|Apple Fitness+ Treadmill|fp|tread|cardio|quads,calves|glutes|Open the Fitness app and choose Treadmill;Pick Run or Walk;Follow the trainer's speed and incline cues|
+nfprow|Apple Fitness+ Rowing|fp|rower|cardio|lats,quads|upback|Open the Fitness app and choose Rowing;Follow the stroke rate on screen|
+nfpyoga|Apple Fitness+ Yoga|fp|mob|full|abs|hams|Open the Fitness app and choose Yoga;Pick a class length|
+nfppil|Apple Fitness+ Pilates|fp|deadbug|core|abs|glutes|Open the Fitness app and choose Pilates;Follow along on a mat|
+nfpdance|Apple Fitness+ Dance|fp|jjack|cardio|quads|calves|Open the Fitness app and choose Dance;Follow the moves|
+nfpkb|Apple Fitness+ Kickboxing|fp|thr|cardio|abs,fdelt|glutes|Open the Fitness app and choose Kickboxing;Follow the combinations|
+nfpcool|Apple Fitness+ Mindful Cooldown|fp|mob|full|hams|glutes|Open the Fitness app and choose Mindful Cooldown;Do it right after a workout|
+nfpwalk|Apple Fitness+ Time to Walk|fp|tread|cardio|quads|calves|Open the Workout app on Apple Watch;Choose Time to Walk and head outside|
+nfpbike|Apple Fitness+ Bike|fp|bike|cardio|quads|glutes|Start a Fitness+ cycling class with an indoor bike|
+nhdbgob|Goblet squat (home dumbbell)|db|gob|legs|quads,glutes|abs|Hold one dumbbell at your chest;Squat deep between your knees;Stand up|
+nhdbrdl|Dumbbell suitcase deadlift|db|dl|legs|glutes,quads|forearms,obliques|Hold dumbbells at your sides;Squat down to touch them to the floor;Stand tall|
+nhdbman|Dumbbell man maker|db|burpee|full|chest,quads|upback,fdelt|Push-up on the dumbbells;Row each one;Jump in, clean and press overhead|
+nhkbgob|Kettlebell goblet squat|kb|gob|legs|quads,glutes|abs|Hold the kettlebell by the horns at your chest;Squat deep;Stand up|
+nhkbhalo|Kettlebell halo|kb|ohp|shoulders|fdelt,sdelt|abs|Hold the kettlebell upside down at your chest;Circle it around your head;Switch directions|
+nhkbtgu|Turkish get-up|kb|ohp|full|fdelt,abs|glutes,obliques|Lie down holding the kettlebell straight up;Stand up step by step keeping it overhead;Reverse back down|Learn it with no weight first.
+nhkbrow|Kettlebell gorilla row|kb|dbrow|back|upback,lats|biceps|Stand over two kettlebells in a wide stance;Row one while pushing the other into the floor;Alternate|
+nbyr|Band Y raise|bd|yraise|shoulders|rdelt,upback|traps|Anchor the band low in front of you;Raise both arms up and out into a Y;Lower slowly|
+nbrf|Band reverse fly|bd|rdfly|shoulders|rdelt|upback|Anchor the band at chest height in front of you;Open your straight arms out to the sides;Return slowly|
+nbsacp|Band single-arm chest press|bd|cfly|chest|chest|fdelt,obliques|Anchor the band behind you at chest height;Press one hand forward without twisting;Return slowly and switch sides|
+nbpo|Band pullover|bd|pullover|back|lats|chest,triceps|Anchor the band behind and above your head;Lie on your back holding it with straight arms;Pull it over to your hips;Return slowly|
+nbsrow|Band single-arm row|bd|dbrow|back|lats,upback|biceps|Anchor the band at chest height;Row one hand to your ribs;Return slowly and switch|
+nbrevcurl|Band reverse curl|bd|curl|arms|forearms,biceps||Stand on the band, palms down;Curl up to your shoulders;Lower slowly|
+nbsqp|Band squat to press|bd|thr|full|quads,fdelt|glutes,triceps|Stand on the band, ends at your shoulders;Squat down;Stand and press overhead;Lower to your shoulders|
+nbgbm|Band glute bridge march|bd|bridge|glutes|glutes,hams|abs|Mini band above your knees;Bridge your hips up;March one knee up at a time keeping hips level|
+nbfh|Band fire hydrant|bd|abduct|glutes|glutes||Mini band above your knees on hands and knees;Lift one knee out to the side;Lower and repeat|
+nbcrab|Band crab walk|bd|abduct|glutes|glutes|quads|Mini band around your ankles;Squat low;Walk sideways in small steps|
+nbtwist|Band standing rotation|bd|rtwist|core|obliques|abs|Anchor the band at chest height beside you;Hold it with straight arms;Rotate away from the anchor;Return slowly|
+nbsldl|Band single-leg deadlift|bd|slrdl|legs|hams,glutes|lowback|Stand on the band with one foot;Hinge forward as the other leg rises;Stand tall|
+nhwallpush|Wall push-up|bw|pushup|chest|chest|triceps|Hands on a wall at shoulder height;Lean in until your nose nearly touches;Push back|The gentlest push-up.
+nhcossack|Cossack squat|bw|lunge|legs|adductors,quads|glutes|Stand wide;Shift into one leg and squat down while the other leg stays straight, toes up;Push back up and switch|
+nhpistol|Pistol squat|bw|squat:bw|legs|quads,glutes|abs|Stand on one leg with the other leg out in front;Squat all the way down;Stand back up|Hold a doorframe or sit to a box to learn it.
+nhshrimp|Shrimp squat|bw|squat:bw|legs|quads,glutes||Stand on one leg holding the other foot behind you;Lower until your back knee touches the floor;Stand up|
+nhsissy|Sissy squat|bw|squat:bw|legs|quads||Hold onto something for balance;Lean back and bend your knees forward;Rise back up|
+nhtuck|Tuck jump|bw|jump|cardio|quads,calves|abs|Jump and pull your knees to your chest;Land softly|
+nhbroad|Broad jump|bw|jump|legs|glutes,quads|calves|Swing your arms and jump forward as far as you can;Land softly in a squat|
+nhpjack|Plank jack|bw|mtn|cardio|abs|sdelt,calves|Start in a high plank;Jump your feet wide and back together|
+nhupdown|Plank up-down|bw|mtn|core|abs,triceps|fdelt|Start in a forearm plank;Push up to your hands one arm at a time;Lower back down|
+nhrevplank|Reverse plank|bw|bridge|core|glutes,hams|triceps|Sit with legs straight and hands behind you;Lift your hips so your body is straight;Hold|
+nhdonkey|Donkey kick|bw|ckick|glutes|glutes|hams|On hands and knees;Kick one heel up toward the ceiling, knee bent;Lower and repeat|
+nhfirehyd|Fire hydrant|bw|abduct|glutes|glutes||On hands and knees;Lift one knee out to the side;Lower and repeat|
+nhsnow|Reverse snow angel|bw|yraise|back|upback,rdelt|traps|Lie face down with arms at your sides;Sweep your arms overhead along the floor;Sweep them back|
+nhdragon|Dragon flag|bw|legraise|core|abs|lowback|Lie on a bench holding it behind your head;Lift your body straight up on your shoulders;Lower slowly as one piece|Advanced.
+nhlsit|L-sit|bw|legraise|core|abs|triceps,quads|Hands on two chairs or parallettes;Press up and hold your legs straight out in front|
+nhjlunge|Jumping lunge|bw|lunge|cardio|quads,glutes|calves|Start in a lunge;Jump and switch legs in the air;Land softly in a lunge|
+nhburpbj|Burpee broad jump|bw|burpee|cardio|quads,chest|glutes|Do a burpee;Jump forward instead of up;Turn around and repeat|
+nhairplane|Hip airplane|bw|slrdl|glutes|glutes|abs|Stand on one leg in a hinge;Rotate your hips open and closed slowly|
+nkbclean|Kettlebell clean|kb|clean|full|glutes,hams|upback,biceps|Hike the kettlebell back;Snap your hips and pull it to the rack at your shoulder;Lower back down|
+nkbwind|Kettlebell windmill|kb|sidebend|core|obliques|fdelt,hams|Press the kettlebell overhead;Push your hip out and reach down to your foot;Return to standing|
+nkbfrs|Kettlebell front-rack squat|kb|fsq|legs|quads|glutes,abs|Hold the kettlebell racked at your shoulder;Squat deep;Stand up|
+nkb1sw|Single-arm kettlebell swing|kb|kbswing|glutes|glutes,hams|obliques|Hike the kettlebell back with one hand;Snap your hips to swing it to chest height;Let it fall back|
+nkbfig8|Kettlebell figure 8|kb|kbswing|core|obliques,abs|forearms|Squat partway with feet wide;Pass the kettlebell around and between your legs in a figure 8|
+nkbpress|Kettlebell press|kb|ohp|shoulders|fdelt|triceps|Hold the kettlebell racked at your shoulder;Press straight overhead;Lower to the rack|
+nkbfarm|Kettlebell suitcase carry|kb|farmer|core|obliques,forearms|traps|Hold one kettlebell at your side;Walk tall without leaning|
+ncswimint|Swim intervals|ot|rower|cardio|lats,upback|chest,quads|Swim one length hard;Rest 30 seconds;Repeat 10 to 20 times|
+ncaqua|Aqua jogging|ot|sprint|cardio|quads|hams|Run in deep water with a flotation belt|Easy on the joints.
+ncdu|Jump rope double-unders|ot|rope|cardio|calves|quads,fdelt|Jump a little higher;Spin the rope twice per jump|
+ncxc|Cross-country skiing|ot|ski|cardio|lats,quads|glutes|Kick and glide with poles|
+ncskate|Inline skating|ot|abduct|cardio|glutes,quads|adductors|Skate at a steady pace;Push out to the side with each stride|
+ncpad|Paddleboarding or kayaking|ot|rower|cardio|lats,upback|abs|Paddle at a steady pace for time|
+ncgolf|Golf, walking the course|ot|tread|cardio|quads|obliques|Walk all 9 or 18 holes instead of riding|`;
 const MUS={chest:"Chest",fdelt:"Front delts",sdelt:"Side delts",rdelt:"Rear delts",biceps:"Biceps",triceps:"Triceps",forearms:"Forearms",abs:"Abs",obliques:"Obliques",traps:"Traps",lats:"Lats",upback:"Upper back",lowback:"Lower back",glutes:"Glutes",quads:"Quads",hams:"Hamstrings",adductors:"Inner thighs",calves:"Calves"};
-const EQN={bb:"Barbell",db:"Dumbbell",cb:"Cable",mc:"Machine",sm:"Smith machine",bw:"Bodyweight",kb:"Kettlebell",ot:"Other",cd:"Cardio machine"};
+const EQN={bb:"Barbell",db:"Dumbbell",cb:"Cable",mc:"Machine",sm:"Smith machine",bw:"Bodyweight",kb:"Kettlebell",ot:"Other",cd:"Cardio machine",bd:"Resistance band",fp:"Apple Fitness+"};
 const CATN={chest:"Chest",back:"Back",shoulders:"Shoulders",arms:"Arms",legs:"Legs",glutes:"Glutes",core:"Core",cardio:"Cardio",full:"Full body"};
 const LIB=LIBRAW.split("\n").map(l=>{const [id,n,eq,fig,cat,p,s,st,tip]=l.split("|");return {id,n,eq,fig,cat,p:p.split(",").filter(Boolean),s:(s||"").split(",").filter(Boolean),st:(st||"").split(";").filter(Boolean),tip:tip||""}});
 const LIBM=Object.fromEntries(LIB.map(x=>[x.id,x]));
 /* Give library-only exercises plan settings so they can be added to a workout */
 LIB.forEach(x=>{F[x.id]=x.fig;if(EX[x.id])return;
   const heavy=x.eq==="bb"||x.eq==="sm"||x.eq==="ot"&&/deadlift|row|press/i.test(x.n);
-  if(x.cat==="cardio"||x.eq==="cd"){EX[x.id]={n:x.n,m:EQN[x.eq],s:1,r:"15 min",rest:0,w:0,u:"none"};return}
-  if(x.eq==="bw"){EX[x.id]={n:x.n,m:EQN.bw,s:3,r:x.cat==="core"?"12–15":"8–12",rest:60,w:0,u:"bodyweight"};return}
+  if(x.cat==="cardio"||x.eq==="cd"||x.eq==="fp"||/^nc/.test(x.id)){EX[x.id]={n:x.n,m:EQN[x.eq],s:1,r:x.eq==="fp"?"20 min":"15 min",rest:0,w:0,u:"none"};return}
+  if(x.eq==="bw"||x.eq==="bd"){EX[x.id]={n:x.n,m:EQN[x.eq],s:3,r:x.cat==="core"?"12–15":"8–12",rest:60,w:0,u:"bodyweight"};return}
   const w={bb:65,sm:65,db:20,cb:30,mc:50,kb:25,ot:45}[x.eq];
   EX[x.id]={n:x.n,m:EQN[x.eq],s:heavy?4:3,r:heavy?"6–8":x.cat==="core"?"12–15":"10–12",rest:heavy?150:75,w,...(x.eq==="db"?{u:"lb each"}:{})}});
 const SES={
@@ -1726,30 +1903,33 @@ function bodyMap(p,s,sel){const cls=m=>"mu"+(p.includes(m)?" p":s.includes(m)?" 
   const fig=(M,x,lab)=>{const side=M.side.map(([m,v])=>sh(m,v)).join("");return `<g transform="translate(${x} 0)">${BODY}${side}<g transform="translate(100 0) scale(-1 1)">${side}</g>${M.mid.map(([m,v])=>sh(m,v)).join("")}<text x="50" y="203" text-anchor="middle">${lab}</text></g>`};
   return `<svg class="bmap" viewBox="0 0 212 208" role="img" aria-label="Muscles worked: ${esc([...p,...s].map(m=>MUS[m]).join(", ")||"none selected")}">${fig(MAPF,0,"Front")}${fig(MAPB,112,"Back")}</svg>`}
 let xq="",xcat="",xeq="",xmus="";
+const HOME=new Set(["bw","bd","db","kb","fp"]),favs=()=>new Set(prefs.fav||[]);
+const favBtn=id=>{const on=favs().has(id);return `<button type="button" class="sb fvb" data-fav="${id}" aria-pressed="${on}">${on?"★ Favorite":"☆ Add to favorites"}</button>`};
 const inPlan=()=>new Set(Object.values(SES).flatMap(v=>v.x));
 function renderLib(){
   const plan=inPlan(),q=xq.trim().toLowerCase();
-  const r=LIB.filter(x=>(!xcat||x.cat===xcat)&&(!xeq||x.eq===xeq)&&(!xmus||x.p.includes(xmus)||x.s.includes(xmus))&&(!q||(x.n+" "+[...x.p,...x.s].map(m=>MUS[m]).join(" ")+" "+EQN[x.eq]).toLowerCase().includes(q)));
+  const fv=favs(),r=LIB.filter(x=>(!xcat||(xcat==="fav"?fv.has(x.id):x.cat===xcat))&&(!xeq||(xeq==="home"?HOME.has(x.eq):x.eq===xeq))&&(!xmus||x.p.includes(xmus)||x.s.includes(xmus))&&(!q||(x.n+" "+[...x.p,...x.s].map(m=>MUS[m]).join(" ")+" "+EQN[x.eq]).toLowerCase().includes(q)));
   if(xmus)r.sort((a,b)=>b.p.includes(xmus)-a.p.includes(xmus));
   $("xmap").innerHTML=bodyMap(xmus?[xmus]:[],[],xmus);
   $("xmapl").innerHTML=xmus?`Showing <b>${esc(MUS[xmus])}</b> <button class="gh2" data-xmus="">Clear</button>`:"Tap a muscle to see what trains it";
-  $("xcats").innerHTML=[["","All"],...Object.entries(CATN)].map(([k,n])=>`<button type="button" data-xcat="${k}" aria-pressed="${xcat===k}">${n}</button>`).join("");
+  $("xcats").innerHTML=[["","All"],["fav","★ Favorites"],...Object.entries(CATN)].map(([k,n])=>`<button type="button" data-xcat="${k}" aria-pressed="${xcat===k}">${n}</button>`).join("");
   $("xeq").value=xeq;$("xmsel").value=xmus;
   $("xcount").textContent=r.length+(r.length===1?" exercise":" exercises");
-  $("exlist").innerHTML=r.length?r.map(x=>`<li><button data-xd="${x.id}"><span class="xt"><svg viewBox="0 0 120 80" aria-hidden="true">${figStatic(x.fig)}</svg></span><span class="xb"><b>${esc(x.n)}${plan.has(x.id)?'<em class="tag">In your plan</em>':""}</b><small>${esc(EQN[x.eq])} · ${esc(x.p.map(m=>MUS[m]).join(", "))}${xmus&&!x.p.includes(xmus)?" (also "+esc(MUS[xmus].toLowerCase())+")":""}</small></span></button></li>`).join(""):`<li class="xempty">No exercises match. <button class="gh2" data-xreset="1">Clear filters</button></li>`}
+  $("exlist").innerHTML=r.length?r.map(x=>`<li><button data-xd="${x.id}"><span class="xt"><svg viewBox="0 0 120 80" aria-hidden="true">${figStatic(x.fig)}</svg></span><span class="xb"><b>${fv.has(x.id)?'<span class="fvs" aria-label="Favorite">★ </span>':""}${esc(x.n)}${plan.has(x.id)?'<em class="tag">In your plan</em>':""}</b><small>${esc(EQN[x.eq])} · ${esc(x.p.map(m=>MUS[m]).join(", "))}${xmus&&!x.p.includes(xmus)?" (also "+esc(MUS[xmus].toLowerCase())+")":""}</small></span></button></li>`).join(""):`<li class="xempty">No exercises match. <button class="gh2" data-xreset="1">Clear filters</button></li>`}
 function openEx(id){const x=LIBM[id],e=EX[id],s=sched(),sid=curId(s),has=sid?new Set(list(sid).flatMap(z=>[z.id,z.o])):new Set();
   $("exd").innerHTML=`<div class="xh"><div><h2>${esc(x.n)}</h2><p class="sub" style="margin:4px 0 0">${esc(EQN[x.eq])} · ${esc(CATN[x.cat])}${e?" · "+e.s+" × "+esc(e.r):""}</p></div><button class="sb xc" data-xclose="1" aria-label="Close">✕</button></div>
+${favBtn(id)}
 <div class="xviz"><div class="fig"><svg viewBox="0 0 120 80" aria-hidden="true">${figAnim(x.fig)}</svg></div>${bodyMap(x.p,x.s,"")}</div>
 <p class="xleg"><span class="k p"></span>Main: ${esc(x.p.map(m=>MUS[m]).join(", "))}${x.s.length?`<span class="k s"></span>Also: ${esc(x.s.map(m=>MUS[m]).join(", "))}`:""}</p>
 <h3>How to do it</h3><ol class="xsteps">${x.st.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
 ${x.tip?`<p class="xtip"><b>Tip.</b> ${esc(x.tip)}</p>`:""}
 <div class="acts" style="flex-wrap:wrap"><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.n+" proper form")}" target="_blank" rel="noopener">Watch form videos ↗</a>
 ${sid&&e?(has.has(id)?`<span class="sub" style="margin:0">In today's ${esc(SES[sid].n)}</span>`:`<button class="pb" data-xadd="${id}">Add to ${esc(SES[sid].n)}</button>`):""}</div>`;
-  $("exd").showModal()}
+  if(!$("exd").open)$("exd").showModal()}
 addEventListener("hashchange",nav);
 $("xmap").addEventListener("click",ev=>{const m=ev.target.closest("[data-m]");if(m){xmus=xmus===m.dataset.m?"":m.dataset.m;renderLib()}});
 $("xq").addEventListener("input",ev=>{xq=ev.target.value;renderLib()});
-$("swd").addEventListener("input",ev=>{if(ev.target.id!=="addq")return;const q=ev.target.value.trim().toLowerCase();$("swd").querySelectorAll("button[data-add]").forEach(b=>b.hidden=!!q&&!b.textContent.toLowerCase().includes(q));$("swd").querySelectorAll("h3").forEach(h=>h.hidden=!!q)});
+$("swd").addEventListener("input",ev=>{if(ev.target.id!=="addq")return;const q=ev.target.value.trim().toLowerCase();$("swd").querySelectorAll("button[data-add],button[data-alt]").forEach(b=>b.hidden=!!q&&!(b.textContent+" "+(b.dataset.q||"")).toLowerCase().includes(q));$("swd").querySelectorAll("h3").forEach(h=>h.hidden=!!q)});
 $("xeq").addEventListener("change",ev=>{xeq=ev.target.value;renderLib()});
 $("xmsel").addEventListener("change",ev=>{xmus=ev.target.value;renderLib()});
 $("exd").addEventListener("click",ev=>{if(ev.target===ev.currentTarget)ev.currentTarget.close()});
@@ -1817,9 +1997,9 @@ function renderToday(){
     const c=chk(id,e),k=c.filter(Boolean).length,u=e.u||"lb",noW=u==="none"||u==="bodyweight";
     return `<article class="ex${k===e.s?" done":""}">
 <div class="top">${LIBM[e.id]?`<button type="button" class="fig figb" data-xd="${e.id}" aria-label="How to do ${e.n}: details and animation">`:`<div class="fig">`}<svg viewBox="0 0 120 80" aria-hidden="true">${figStatic(F[e.id])}</svg><span class="ck" aria-hidden="true">✓</span>${LIBM[e.id]?"</button>":"</div>"}
-<div><h3>${e.n}</h3><div class="mach">${e.m}</div><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+" proper form")}" target="_blank" rel="noopener">Watch form video ↗</a>${e.added?`<button class="swb" data-rmadd="${e.id}">Remove ✕</button>`:!e.extra&&(ALT[e.o]||e.o!==e.id)?`<button class="swb" data-sw="${e.o}">Swap ⇄</button>`:""}</div></div>
+<div><h3>${e.n}</h3><div class="mach">${e.m}</div><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+" proper form")}" target="_blank" rel="noopener">Watch form video ↗</a>${e.added?`<button class="swb" data-rmadd="${e.id}">Remove ✕</button>`:!e.extra?`<button class="swb" data-sw="${e.o}">Swap ⇄</button>`:""}</div></div>
 <div class="chips"><span class="chip"><b>${e.s} × ${e.r}</b>${/^[0-9–]+$/.test(e.r)?"reps":""}${e.more?`<em class="tag">+1 set</em>`:""}</span>
-${noW?(u==="bodyweight"?`<span class="chip"><b>Bodyweight</b></span>`:""):`<span class="wt"><button data-d="${e.id}" data-v="-1" aria-label="Less weight">−</button><input inputmode="decimal" id="w-${e.id}" data-w="${e.id}" value="${wOf(e)}" aria-label="${e.n} weight"><span>${u}</span><button data-d="${e.id}" data-v="1" aria-label="More weight">+</button></span>`}
+${noW?(u==="bodyweight"?`<span class="chip"><b>${e.m==="Resistance band"?"Band":"Bodyweight"}</b></span>`:""):`<span class="wt"><button data-d="${e.id}" data-v="-1" aria-label="Less weight">−</button><input inputmode="decimal" id="w-${e.id}" data-w="${e.id}" value="${wOf(e)}" aria-label="${e.n} weight"><span>${u}</span><button data-d="${e.id}" data-v="1" aria-label="More weight">+</button></span>`}
 ${e.rest?`<button class="rest" data-r="${e.rest}">⏱ Rest ${fmt(e.rest)}</button>`:""}</div>
 ${lastLine(e)}<div class="sets">${Array.from({length:e.s},(_,i)=>{const lab=e.s>1?"Set "+(i+1):"Done",ed=ED&&ED.e===e.id&&ED.i===i;
   return `<button class="set${ed?" ed":""}" aria-pressed="${!!c[i]}" data-e="${e.id}" data-i="${i}"${isN(c[i])?` aria-label="${lab}: ${c[i]} reps. Tap to edit"`:""}>${isN(c[i])?`<small>${lab}</small><b>${c[i]}</b>`:lab}</button>`}).join("")}</div>
@@ -2402,18 +2582,23 @@ $("hform").addEventListener("submit",ev=>{ev.preventDefault();const k=$("hed").d
   saveDoc(k);$("hed").close();renderToday();renderPlan();toast(SES[id].n+" updated.")});
 function openAdd(id){const has=new Set(list(id).flatMap(e=>[e.id,e.o])),sug=extraFor(id).filter(k=>!has.has(k));
   const rest=Object.keys(EX).filter(k=>!has.has(k)&&!sug.includes(k)&&k!=="mob").sort((a,b)=>EX[a].n.localeCompare(EX[b].n));
-  const btn=(k,c)=>`<button class="alt${c?" sug":""}" data-add="${k}"><b>${esc(EX[k].n)}</b><small>${esc(EX[k].m)} · ${EX[k].s} × ${esc(EX[k].r)}</small></button>`;
+  const fvl=[...favs()].filter(k=>EX[k]&&!has.has(k)&&k!=="mob");
+  const btn=(k,c)=>`<button class="alt${c?" sug":""}" data-add="${k}" data-q="${esc(qOf(k))}"><b>${esc(EX[k].n)}</b><small>${esc(EX[k].m)} · ${EX[k].s} × ${esc(EX[k].r)}</small></button>`;
   $("swd").innerHTML=`<h2>Add exercise</h2><p class="sub" style="margin:4px 0 0">Adds to ${esc(SES[id].n)}. It goes before the cardio.</p>
 <label class="dl" style="margin-top:12px;display:flex"><input type="checkbox" id="addall"><span>Add it every time I do ${esc(SES[id].n)}<small>Otherwise it's for this week's session only</small></span></label>
 <input type="search" id="addq" class="addq" placeholder="Search all ${Object.keys(EX).length} exercises" aria-label="Search exercises">
-${sug.length?`<h3>Good fits for today</h3>${sug.map(k=>btn(k,1)).join("")}`:""}<h3>All exercises</h3>${rest.map(k=>btn(k)).join("")}
+${fvl.length?`<h3>★ Favorites</h3>${fvl.map(k=>btn(k)).join("")}`:""}${sug.length?`<h3>Good fits for today</h3>${sug.map(k=>btn(k,1)).join("")}`:""}<h3>All exercises</h3>${rest.map(k=>btn(k)).join("")}
 <div class="acts"><button class="sb" id="swx">Cancel</button></div>`;
   $("swd").showModal()}
+function qOf(k){const x=LIBM[k];return x?[...x.p,...x.s].map(m=>MUS[m]).join(" ")+" "+EQN[x.eq]+" "+CATN[x.cat]:""}
 function openSwap(id,o){const cur=list(id).find(e=>e.o===o),inS=new Set(list(id).map(e=>e.id));
   const opts=[o,...(ALT[o]||[])].filter(a=>a===cur.id||!inS.has(a)||a===o).filter(a=>a!==cur.id);
+  const ok=a=>EX[a]&&!inS.has(a)&&a!==cur.id&&a!=="mob",fvl=[...favs()].filter(a=>ok(a)&&!opts.includes(a)),rest=Object.keys(EX).filter(a=>ok(a)&&!opts.includes(a)&&!fvl.includes(a)).sort((a,b)=>EX[a].n.localeCompare(EX[b].n));
+  const ab=a=>`<button class="alt" data-alt="${a}" data-o="${o}" data-q="${esc(qOf(a))}"><b>${esc(EX[a].n)}${a===o?" (original)":""}</b><small>${esc(EX[a].m)} · ${EX[a].s} × ${esc(EX[a].r)}</small></button>`;
   $("swd").innerHTML=`<h2>Swap exercise</h2><p class="sub" style="margin:4px 0 0">Now: <b>${esc(cur.n)}</b>. Pick an alternative if the machine is taken or something doesn't feel right.</p>
-${opts.map(a=>`<button class="alt" data-alt="${a}" data-o="${o}"><b>${esc(EX[a].n)}${a===o?" (original)":""}</b><small>${esc(EX[a].m)} · ${EX[a].s} × ${esc(EX[a].r)}</small></button>`).join("")}
 <label class="dl" style="margin-top:14px;display:flex"><input type="checkbox" id="swall"${prefs.swap&&prefs.swap[o]?" checked":""}><span>Use it every time<small>Otherwise it applies to this session only</small></span></label>
+<input type="search" id="addq" class="addq" placeholder="Search all ${Object.keys(EX).length} exercises" aria-label="Search exercises">
+${opts.length?`<h3>Similar exercises</h3>${opts.map(a=>ab(a)).join("")}`:""}${fvl.length?`<h3>★ Favorites</h3>${fvl.map(a=>ab(a)).join("")}`:""}<h3>Any exercise</h3>${rest.map(a=>ab(a)).join("")}
 <div class="acts"><button class="sb" id="swx">Cancel</button></div>`;
   $("swd").showModal()}
 
@@ -2453,6 +2638,8 @@ document.addEventListener("click",ev=>{
     S[k][ED.e]=c;if(d.rm||d.rp==="0")ED=null;renderToday();saveS(id);return}
   if(d.sw&&id){openSwap(id,d.sw);return}
   if(d.addex&&id){openAdd(id);return}
+  if(d.fav){const f=favs();f.has(d.fav)?f.delete(d.fav):f.add(d.fav);prefs.fav=[...f];put("prefs",prefs);
+    if($("exd").open)openEx(d.fav);else t.outerHTML=favBtn(d.fav);if(tab==="library")renderLib();toast(f.has(d.fav)?"Added to favorites.":"Removed from favorites.");return}
   if(d.xd){openEx(d.xd);return}
   if(d.xclose){$("exd").close();return}
   if(d.xcat!==undefined){xcat=d.xcat;renderLib();return}
