@@ -99,6 +99,7 @@ main.w{padding-top:26px;padding-bottom:120px}
 .fig{flex:none;width:112px;height:76px;border-radius:14px;background:var(--tile);display:grid;place-items:center;position:relative}
 .fig svg{width:104px;height:70px;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .fig svg .g{stroke:var(--brand);stroke-width:3}
+.figb{border:0;padding:0;font:inherit;color:inherit;cursor:zoom-in}.figb:hover{box-shadow:inset 0 0 0 1.5px var(--brand)}
 .ck{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .ex.done .ck{transform:scale(1)}
 .ex h3{font-size:24px}
@@ -345,7 +346,7 @@ dialog#exd{width:min(620px,calc(100vw - 24px))}
 @keyframes pulse{50%{opacity:.6}}
 @media(max-width:860px){.xlay{grid-template-columns:minmax(0,1fr)}.xmapc{position:static}.xmapc .bmap{max-width:270px;margin:0 auto}}
 @media(min-width:861px){.tabs a svg{display:none}.tabs a{padding:8px 10px}}
-@media(max-width:520px){.xf{grid-template-columns:1fr 1fr}.xf input{grid-column:1/-1}.xviz{grid-template-columns:minmax(0,1fr)}.xviz .fig{max-width:240px;margin:0 auto}}
+@media(max-width:520px){.xf{grid-template-columns:1fr 1fr}.xf input{grid-column:1/-1}.xviz{grid-template-columns:minmax(0,1fr)}.xviz .fig{max-width:none}}
 @media(prefers-reduced-motion:reduce){#exd .bmap .mu{animation:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document,{childList:true,subtree:true})</script>
@@ -1815,7 +1816,7 @@ function renderToday(){
   $("list").innerHTML=`<div class="grid">${x.map(e=>{
     const c=chk(id,e),k=c.filter(Boolean).length,u=e.u||"lb",noW=u==="none"||u==="bodyweight";
     return `<article class="ex${k===e.s?" done":""}">
-<div class="top"><div class="fig"><svg viewBox="0 0 120 80" role="img" aria-label="Drawing of ${e.n}">${figStatic(F[e.id])}</svg><span class="ck" aria-hidden="true">✓</span></div>
+<div class="top">${LIBM[e.id]?`<button type="button" class="fig figb" data-xd="${e.id}" aria-label="How to do ${e.n}: details and animation">`:`<div class="fig">`}<svg viewBox="0 0 120 80" aria-hidden="true">${figStatic(F[e.id])}</svg><span class="ck" aria-hidden="true">✓</span>${LIBM[e.id]?"</button>":"</div>"}
 <div><h3>${e.n}</h3><div class="mach">${e.m}</div><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+" proper form")}" target="_blank" rel="noopener">Watch form video ↗</a>${e.added?`<button class="swb" data-rmadd="${e.id}">Remove ✕</button>`:!e.extra&&(ALT[e.o]||e.o!==e.id)?`<button class="swb" data-sw="${e.o}">Swap ⇄</button>`:""}</div></div>
 <div class="chips"><span class="chip"><b>${e.s} × ${e.r}</b>${/^[0-9–]+$/.test(e.r)?"reps":""}${e.more?`<em class="tag">+1 set</em>`:""}</span>
 ${noW?(u==="bodyweight"?`<span class="chip"><b>Bodyweight</b></span>`:""):`<span class="wt"><button data-d="${e.id}" data-v="-1" aria-label="Less weight">−</button><input inputmode="decimal" id="w-${e.id}" data-w="${e.id}" value="${wOf(e)}" aria-label="${e.n} weight"><span>${u}</span><button data-d="${e.id}" data-v="1" aria-label="More weight">+</button></span>`}
