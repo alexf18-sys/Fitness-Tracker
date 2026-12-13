@@ -214,6 +214,7 @@ dialog.dlg::backdrop{background:#0008}
 .file{display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed var(--line);border-radius:16px;min-height:96px;padding:16px;text-align:center;color:var(--mute);font-weight:600;cursor:pointer;transition:border-color .15s}
 .file:hover,.file.drag{border-color:var(--brand);color:var(--brand)}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
+.apps{margin:8px 0 10px;padding-left:18px;font-size:14px;line-height:1.45}.apps li{margin:5px 0}
 .csvx{margin:10px 0 12px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:13px;overflow-x:auto}
 .hpick{display:inline-flex;align-items:center;cursor:pointer;position:relative}.hpick input{position:absolute;width:1px;height:1px;opacity:0}.hpick:focus-within{outline:2px solid var(--brand);outline-offset:2px}
 .prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:12px}
@@ -454,11 +455,18 @@ dialog#exd{width:min(620px,calc(100vw - 24px))}
 <div id="hstat" class="sub" style="margin-top:10px">The file is read on your device and isn't uploaded. Only daily totals are saved. Values you typed in yourself are kept.</div>
 <div class="prog" id="hprog" hidden><i></i></div>
 </div>
-<div class="card" id="ccard" style="margin-top:16px"><h3>Import a CSV file</h3><p class="sub">For data from another app or a spreadsheet. Use one row per day: a date column, then any of weight, waist, body fat, steps, sleep, resting heart rate, active calories, protein or workout minutes. Column names are matched by their words, so "Weight (kg)" and "Steps" both work.</p>
+<div class="card" id="ccard" style="margin-top:16px"><h3>Import from other apps</h3><p class="sub">Pick a CSV file, or a zip of CSV files, exported from another app. The file is read on your device and isn't uploaded. Values you typed in yourself are kept.</p>
+<ul class="apps">
+<li><b>MyFitnessPal</b>: request a data export in the app's settings and pick the zip it emails you. Brings in calories eaten, protein, weight, measurements, exercise and steps.</li>
+<li><b>Strong, Hevy or Fitbod</b>: export your workouts as a CSV from the app's settings. Each workout is added to your history with its sets and weights. Days you already logged here are skipped.</li>
+<li><b>Cronometer or Lose It!</b>: export your food log or daily summary as a CSV for calories eaten and protein.</li>
+<li><b>Scales and watches</b> (Renpho, Withings, Fitbit, Garmin and others): export weight, body fat or steps as a CSV.</li>
+</ul>
+<p class="sub">A spreadsheet works too: one row per day with a date column, then any of weight, waist, body fat, steps, sleep, resting heart rate, active calories, calories eaten, protein or workout minutes. Column names are matched by their words, so "Weight (kg)" and "Steps" both work.</p>
 <pre class="csvx">Date,Weight,Steps,Sleep
 2026-12-01,144.2,9120,7.5
 2026-12-02,143.8,11003,6.9</pre>
-<label class="file"><input type="file" id="cfile" accept=".csv,.txt,text/csv,text/plain">Choose a CSV file</label>
+<label class="file"><input type="file" id="cfile" accept=".csv,.txt,.zip,text/csv,text/plain,application/zip">Choose a CSV or zip file</label>
 <details class="sc2"><summary>Faster: a daily Shortcut that writes this file for you</summary>
 <p class="sub">Apple doesn't let web apps read Health directly, so a Shortcut on your iPhone saves a CSV file every day and you pick that file here. One-time setup, about 10 minutes:</p>
 <ol>
@@ -953,7 +961,7 @@ const snameFor=n=>{const p=prefs.prog;if(!n)return "";if(p&&SPLITS[p]&&SPLITS[p]
 const SNAME={1:"1 day: full body",2:"2 days: full body",3:"3 days: full body",4:"4 days: upper/lower",5:"5 days: upper/lower + arms",6:"6 days: push/pull/legs",7:"7 days: push/pull/legs + recovery"};
 const DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],DL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const MAIN=["bench","squat","dl","dbsp","idb","crow","hsrow","lpd","rdl","lp","hip"];
-const FIELDS={w:{n:"Weight",u:"lb"},wa:{n:"Waist",u:"in"},ne:{n:"Neck",u:"in"},hi:{n:"Hips",u:"in"},bf:{n:"Body fat",u:"%"},sl:{n:"Sleep",u:"h"},st:{n:"Steps",u:""},hr:{n:"Resting HR",u:"bpm"},pr:{n:"Protein",u:"g"},ae:{n:"Active calories",u:"kcal"},wo:{n:"Other workouts",u:"min"}};
+const FIELDS={w:{n:"Weight",u:"lb"},wa:{n:"Waist",u:"in"},ne:{n:"Neck",u:"in"},hi:{n:"Hips",u:"in"},bf:{n:"Body fat",u:"%"},sl:{n:"Sleep",u:"h"},st:{n:"Steps",u:""},hr:{n:"Resting HR",u:"bpm"},pr:{n:"Protein",u:"g"},ae:{n:"Active calories",u:"kcal"},ce:{n:"Calories eaten",u:"kcal"},wo:{n:"Other workouts",u:"min"}};
 
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -1427,6 +1435,7 @@ function renderProgress(){
   $("l-st").innerHTML=er.length?`<span><i style="background:${s1}"></i>Working weight</span><span><i style="background:${s2}"></i>Est. 1-rep max (Epley, best set)</span>`:"";
   barChart("c-con",{data:weeks,ref:(prefs.days||[]).filter(Boolean).length||null,refName:"Usual plan",aria:"Workouts per week"});
   const mi=[["st","Steps","",prefs.st,v=>Math.round(v).toLocaleString()],["sl","Sleep","h",prefs.sl,v=>r1(v)],["hr","Resting HR","bpm",null,v=>Math.round(v)],["pr","Protein","g",prefs.pr,v=>Math.round(v)],["ae","Active calories","kcal",null,v=>Math.round(v)],["wo","Fitness workouts","min",null,v=>Math.round(v)]];
+  if(series("ce",ymd(addD(now,-30))).length)mi.splice(4,0,["ce","Calories eaten","kcal",null,v=>Math.round(v).toLocaleString()]);
   $("minis").innerHTML=mi.map(([f,n,u2,goal,fm])=>{const p=series(f,ymd(addD(now,-30)));const a7=p.filter(x=>x[0]>=addD(now,-7));const av=a7.length?a7.reduce((s,x)=>s+x[1],0)/a7.length:null;
     return `<div class="mini"><div class="k sub" style="margin:0;font-weight:600">${n}, 7-day avg</div><div class="v">${av!=null?fm(av):"–"}<small>${u2}</small></div><div class="sub" style="margin:0">${goal&&av!=null?(av>=goal?"At or above your "+fm(goal)+" target":"Target "+fm(goal)):p.length?"Last 30 days":"No data yet"}</div><div class="chart sm" id="sp-${f}"></div></div>`}).join("");
   mi.forEach(([f])=>spark("sp-"+f,series(f,ymd(addD(now,-30))),s1));
@@ -1515,31 +1524,109 @@ function parseCSV(t){const d=[";","\t",","].map(c=>[c,(t.split("\n")[0].match(ne
 function csvDate(v){v=String(v).trim().replace(/^"|"$/g,"");let m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(v);
   if(m)return m[1]+"-"+pad(+m[2])+"-"+pad(+m[3]);
   m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(v);if(m){const y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+pad(+m[1])+"-"+pad(+m[2])}
+  m=/^(\d{1,2})\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})/i.exec(v);const MO="janfebmaraprmayjunjulaugsepoctnovdec";
+  if(m&&MO.indexOf(m[2].toLowerCase())%3===0)return m[3]+"-"+pad(MO.indexOf(m[2].toLowerCase())/3+1)+"-"+pad(+m[1]);
   const t=Date.parse(v);return isNaN(t)?null:ymd(new Date(t))}
+/* "Bench Press (Barbell)" -> the app's exercise id, or null */
+const EQW={barbell:"barbell",dumbbell:"dumbbell",cable:"cable",machine:"machine","smith machine":"smith machine",kettlebell:"kettlebell",band:"band",ez:"ez-bar","ez bar":"ez-bar"};
+const nrm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\b(\w+?)s\b/g,"$1").replace(/\s+/g," ").trim();
+let EXN=null;
+/* Common names in Strong and Hevy that differ from this app's names */
+const EXA={"barbell squat":"squat",squat:"squat","barbell deadlift":"dl",deadlift:"dl","barbell overhead press":"ohpbb","overhead press":"ohpbb","pull up":"pull","chin up":"chin","barbell hip thrust":"hip","tricep pushdown":"push","cable tricep pushdown":"push","cable seated row":"crow","seated row":"crow","cable face pull":"facepull","machine leg extension":"lext","machine seated leg curl":"slc","machine lying leg curl":"llc","machine standing calf raise":"calf","machine seated calf raise":"scalf","barbell incline bench press":"incbb","dumbbell incline bench press":"idb","barbell skullcrusher":"skull","ez bar skullcrusher":"skull","barbell bicep curl":"bbcurl","dumbbell bicep curl":"dbcurl","cable bicep curl":"cabc","dumbbell hammer curl":"hamc","dumbbell shoulder press":"dbsp","dumbbell seated shoulder press":"dbsp","machine shoulder press":"msp","barbell romanian deadlift":"rdl","dumbbell romanian deadlift":"dbrdl","barbell sumo deadlift":"sumodl","trap bar deadlift":"tbdl","barbell front squat":"fsq","barbell shrug":"shrug","dumbbell shrug":"dbshrug","dumbbell bulgarian split squat":"bss","goblet squat":"gob","dumbbell goblet squat":"gob","chest dip":"dips",dip:"dips","tricep dip":"dips","cable straight bar tricep pushdown":"barpd","dumbbell lunge":"lunge","dumbbell chest fly":"dbfly","cable crossover":"cfly","cable tricep extension":"ohte","dumbbell reverse fly":"dbrdelt"};
+const EQS=["barbell","dumbbell","cable","machine","smith","kettlebell","band","ez"];
+function matchEx(raw){
+  if(!EXN){EXN={};Object.keys(EX).forEach(k=>{if(EX[k].hid)return;const n=nrm(EX[k].n);if(!(n in EXN))EXN[n]=k});Object.entries(EXA).forEach(([n,k])=>{if(EX[k])EXN[nrm(n)]=k})}
+  const m=/^(.*?)\s*\(([^)]*)\)\s*$/.exec(String(raw).trim()),base=m?m[1]:String(raw),eq=m?m[2].toLowerCase().trim():"";
+  const e=EQW[eq]||(/body ?weight|assisted|weighted/.test(eq)?"":eq);
+  for(const c of [e+" "+base,base+" "+e,base])if(EXN[nrm(c)])return EXN[nrm(c)];
+  const toks=x=>nrm(x).split(" ").filter(w=>w&&!/^(bicep|tricep)$/.test(w)&&!EQS.includes(w));
+  const want=new Set(toks(base)),need=nrm(e).split(" ")[0]||"";let best=null,bs=0;
+  Object.entries(EXN).forEach(([n,k])=>{const eqs=n.split(" ").filter(w=>EQS.includes(w));if(need&&eqs.length&&!eqs.includes(need))return;
+    const t=new Set(toks(n));let hit=0;want.forEach(w=>{if(t.has(w))hit++});const sc=hit/(want.size+t.size-hit)+(need&&eqs.includes(need)?.05:0);if(sc>bs){bs=sc;best=k}});
+  return bs>=0.6?best:null}
+/* Strong, Hevy, Fitbod and similar: one row per set */
+function importSets(H,rows,app){
+  const col=re=>H.findIndex(h=>re.test(h));
+  const xi=col(/^(exercise[ _]?(name|title)?)$/i),ri=col(/^reps$/i),wi=col(/^weight(?![ _]?unit)/i),ui=col(/^(weight[ _]?)?unit$/i);
+  let di=col(/^(date|start[ _]?time|start)$/i);if(di<0)di=col(/date/i);
+  const ti=col(/^(workout[ _]?name|title|workout)$/i),ei=col(/^end[ _]?time$/i),du=col(/^duration$/i),so=col(/^set[ _]?order$/i),sy=col(/^set[ _]?type$/i),wu=col(/warm ?up/i);
+  const kgH=wi>=0&&/kg/i.test(H[wi]),since=ymd(addD(now,-365)),today=ymd(now);
+  const mins=r=>{if(ei>=0){const a=Date.parse(r[di]),b=Date.parse(r[ei]);if(b>a)return Math.round((b-a)/6e4)}
+    if(du<0)return null;const v=String(r[du]||"");if(/[hm]/i.test(v)){const h=/(\d+)\s*h/i.exec(v),mm=/(\d+)\s*m/i.exec(v);return (h?+h[1]*60:0)+(mm?+mm[1]:0)||null}
+    const n=parseFloat(v);return n>0?Math.round(n>300?n/60:n):null};
+  const W={};let bad=0;
+  rows.forEach(r=>{const d=csvDate(r[di]||"");if(!d||d>today){bad++;return}if(d<since)return;
+    const key=ti>=0?d+"|"+String(r[di]).trim()+"|"+r[ti]:d,w=W[key]=W[key]||{d,t:ti>=0?String(r[ti]||"").trim():"",min:mins(r),ex:{}};
+    const n=String(r[xi]||"").trim();if(!n)return;
+    const warm=(so>=0&&/^w/i.test(r[so]||""))||(sy>=0&&/warm/i.test(r[sy]||""))||(wu>=0&&/^(true|1|yes)$/i.test(String(r[wu]).trim()));
+    let wt=parseFloat(String(r[wi]??"").replace(",","."));if(isNaN(wt))wt=null;
+    if(wt!=null&&(kgH||(ui>=0&&/kg/i.test(r[ui]||""))))wt=Math.round(wt*2.20462*2)/2;
+    const rp=parseInt(r[ri]);(w.ex[n]=w.ex[n]||[]).push({w:wt,r:rp>0?rp:null,warm})});
+  let added=0,skip=0,unk=new Set();const touched=new Set();
+  Object.entries(W).forEach(([key,w])=>{
+    const k=wkOf(w.d),doc=k===wkKey?Wk:(WKS[k]||{days:[0,0,0,0,0,0,0],done:{},t:60});
+    let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))|0;const xid="i"+(h>>>0).toString(36);
+    if((doc.x||[]).some(x=>x.id===xid||x.d===w.d&&x.id[0]!=="i")||Object.values(doc.done||{}).includes(w.d)){skip++;return}
+    const ex=[],lw={},lr={};
+    Object.entries(w.ex).forEach(([n,sets])=>{const work=sets.filter(s=>!s.warm&&s.r);const id=matchEx(n);if(!id&&work.length)unk.add(n);
+      if(!work.length){ex.push({n:id?EX[id].n:n,s:null,r:null,w:null});return}
+      const top=Math.max(...work.map(s=>s.w||0)),at=work.filter(s=>(s.w||0)===top);
+      ex.push({n:id?EX[id].n:n,s:work.length,r:at[0].r,w:top||null});
+      if(!id)return;if(top&&EX[id].u!=="none"&&EX[id].u!=="bodyweight")lw[id]=top;lr[id]=at.slice(0,10).map(s=>s.r)});
+    const nset=ex.reduce((a,x)=>a+(x.s||0),0);
+    doc.x=[...(doc.x||[]),{id:xid,d:w.d,ty:"lift",min:w.min||Math.max(20,Math.min(120,nset*3)),eff:2,note:(w.t||app+" workout").slice(0,140),ex,src:app}];
+    if(Object.keys(lw).length||Object.keys(lr).length)doc.log={...(doc.log||{}),[xid]:{d:w.d,w:lw,r:lr}};
+    if(k===wkKey)Wk=doc;else WKS[k]=doc;touched.add(k);added++});
+  touched.forEach(k=>k===wkKey?saveWk():put("wk-"+k,WKS[k]));
+  return {added,skip,bad,unk:[...unk]}}
+/* One CSV file: per-day numbers, nutrition totals, or a set-by-set workout log */
+function importCSVText(name,text){
+  const {rows,d}=parseCSV(text.replace(/^﻿/,""));if(rows.length<2)return {err:name+" has no data rows."};
+  const H=rows[0].map(h=>h.trim());
+  if(H.some(h=>/^(exercise[ _]?(name|title)?)$/i.test(h))&&H.some(h=>/^reps$/i.test(h))){
+    const app=H.some(h=>/^exercise_title$/i.test(h))?"Hevy":H.some(h=>/^set order$/i.test(h))?"Strong":H.some(h=>/^isWarmup$/i.test(h))?"Fitbod":"Imported";
+    return {sets:importSets(H,rows.slice(1),app),app}}
+  const num=v=>{v=String(v).trim().replace(/[^\d.,-]/g,"");v=d===";"&&v.includes(",")?v.replace(/\./g,"").replace(",","."):v.replace(/,/g,"");const n=parseFloat(v);return isNaN(n)?null:n};
+  let di=H.findIndex(h=>/date/i.test(h));if(di<0)di=H.findIndex(h=>/^\s*(day|time|timestamp)/i.test(h)&&!csvField(h));const dc=di<0?0:di;
+  const food=H.some(h=>/protein/i.test(h))&&H.some(h=>/carb|^fat\b|fat \(g\)/i.test(h));
+  const ti=food?-1:H.findIndex(h=>/^(type|metric|name|measure)/i.test(h)),vi=food?-1:H.findIndex(h=>/^(value|qty|quantity|amount)/i.test(h));
+  const isNum=i=>{const v=rows.slice(1,60).map(r=>String(r[i]??"").trim()).filter(Boolean);return v.length>0&&v.filter(x=>/^-?[\d.,]+\s*[a-z%]{0,5}$/i.test(x)).length>=v.length/2};
+  const fieldOf=h=>food?(/protein/i.test(h)?"pr":/^(calories|energy|kcal)/i.test(h)&&!/exercise|burn|active|fat/i.test(h)?"ce":null):csvField(h);
+  const used=new Set(),cols=ti>=0&&vi>=0?[]:H.map((h,i)=>i===dc?null:{i,f:fieldOf(h),h}).filter(c=>c&&c.f&&isNum(c.i)&&!used.has(c.f)&&used.add(c.f));
+  if(!cols.length&&!(ti>=0&&vi>=0))return {err:name+": no column names matched."};
+  const xt=food?H.findIndex(h=>/^(type|meal)$/i.test(h)):-1;
+  const acc={},SUM={st:1,ae:1,pr:1,wo:1,ce:1},today=ymd(now);let bad=0;
+  const add=(day,f,h,v)=>{if(v==null||food&&v<0)return;
+    if(f==="w"&&/kg/i.test(h))v*=2.20462;if(f==="wa"&&/cm/i.test(h))v/=2.54;if(f==="bf"&&v<=1)v*=100;if(f==="sl"&&/min/i.test(h))v/=60;if(f==="wo"&&/hour|\bhr/i.test(h))v*=60;
+    const a=(acc[day]=acc[day]||{});const x=a[f]=a[f]||{sum:0,n:0,last:null};x.sum+=v;x.n++;x.last=v};
+  rows.slice(1).forEach(r=>{const day=csvDate(r[dc]||"");if(!day||day>today){bad++;return}
+    if(xt>=0&&/exercise/i.test(r[xt]||""))return;
+    if(cols.length)cols.forEach(c=>add(day,c.f,c.h,num(r[c.i]??"")));
+    else{const h=String(r[ti]||""),f=csvField(h);if(f)add(day,f,h+" "+(H.find(x=>/unit/i.test(x))?r[H.findIndex(x=>/unit/i.test(x))]:""),num(r[vi]??""))}});
+  const touched=new Set(),seen=new Set(),dset=new Set();
+  Object.entries(acc).forEach(([day,fs])=>{const ym=day.slice(0,7),dd=day.slice(8);M[ym]=M[ym]||{d:{}};M[ym].d=M[ym].d||{};const e={...(M[ym].d[dd]||{})},man=e.m||{};let ch=0;
+    Object.entries(fs).forEach(([f,x])=>{if(man[f])return;const v=SUM[f]?x.sum:f==="hr"?x.sum/x.n:x.last;e[f]=SUM[f]||f==="hr"?Math.round(v):r1(v);seen.add(f);ch=1});
+    if(ch){M[ym].d[dd]=e;touched.add(ym);dset.add(day)}});
+  [...touched].sort().forEach(saveM);
+  return {days:dset,seen,bad}}
 async function importCSV(file){
   const st=$("cstat");if(demo){toast("Turn off sample data first.");return}
   try{
-    const {rows,d}=parseCSV((await file.text()).replace(/^﻿/,""));if(rows.length<2)throw new Error("The file needs a header row and at least one row of data.");
-    const H=rows[0].map(h=>h.trim()),num=v=>{v=String(v).trim().replace(/[^\d.,-]/g,"");v=d===";"&&v.includes(",")?v.replace(/\./g,"").replace(",","."):v.replace(/,/g,"");const n=parseFloat(v);return isNaN(n)?null:n};
-    let di=H.findIndex(h=>/date/i.test(h));if(di<0)di=H.findIndex(h=>/^\s*(day|time|timestamp)/i.test(h)&&!csvField(h));const dc=di<0?0:di;
-    const ti=H.findIndex(h=>/^(type|metric|name|measure)/i.test(h)),vi=H.findIndex(h=>/^(value|qty|quantity|amount)/i.test(h));
-    const cols=ti>=0&&vi>=0?[]:H.map((h,i)=>i===dc?null:{i,f:csvField(h),h}).filter(c=>c&&c.f);
-    if(!cols.length&&!(ti>=0&&vi>=0))throw new Error("No column names matched. Name them like Date, Weight, Waist, Body fat, Steps, Sleep, Resting HR, Active calories, Protein or Workout minutes.");
-    const acc={},SUM={st:1,ae:1,pr:1,wo:1},today=ymd(now);let bad=0,recs=0;
-    const add=(day,f,h,v)=>{if(v==null)return;
-      if(f==="w"&&/kg/i.test(h))v*=2.20462;if(f==="wa"&&/cm/i.test(h))v/=2.54;if(f==="bf"&&v<=1)v*=100;if(f==="sl"&&/min/i.test(h))v/=60;if(f==="wo"&&/hour|\bhr/i.test(h))v*=60;
-      const a=(acc[day]=acc[day]||{});const x=a[f]=a[f]||{sum:0,n:0,last:null};x.sum+=v;x.n++;x.last=v;recs++};
-    rows.slice(1).forEach(r=>{const day=csvDate(r[dc]||"");if(!day||day>today){bad++;return}
-      if(cols.length)cols.forEach(c=>add(day,c.f,c.h,num(r[c.i]??"")));
-      else{const h=String(r[ti]||""),f=csvField(h);if(f)add(day,f,h+" "+(H.find(x=>/unit/i.test(x))?r[H.findIndex(x=>/unit/i.test(x))]:""),num(r[vi]??""))}});
-    const touched=new Set(),seen=new Set();let days=0;
-    Object.entries(acc).forEach(([day,fs])=>{const ym=day.slice(0,7),dd=day.slice(8);M[ym]=M[ym]||{d:{}};M[ym].d=M[ym].d||{};const e={...(M[ym].d[dd]||{})},man=e.m||{};let ch=0;
-      Object.entries(fs).forEach(([f,x])=>{if(man[f])return;const v=SUM[f]?x.sum:f==="hr"?x.sum/x.n:x.last;e[f]=SUM[f]||f==="hr"?Math.round(v):r1(v);seen.add(f);ch=1});
-      if(ch){M[ym].d[dd]=e;touched.add(ym);days++}});
-    [...touched].sort().forEach(saveM);
-    const NM={w:"weight",wa:"waist",bf:"body fat",st:"steps",sl:"sleep",hr:"resting heart rate",pr:"protein",ae:"active calories",wo:"workout minutes"};
-    st.textContent=days?`Imported ${days} day${days>1?"s":""} of ${[...seen].map(f=>NM[f]).join(", ")}.`+(bad?` Skipped ${bad} row${bad>1?"s":""} without a readable past date.`:""):"Nothing was imported. Check that the file has dates and numbers.";
-    renderLog();toast(days?"CSV imported.":"Nothing new to import.");
+    st.textContent="Reading "+file.name+"…";
+    let files;
+    if(/\.zip$/i.test(file.name)||/zip/.test(file.type)){await loadFflate();const z=fflate.unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:f=>/\.csv$/i.test(f.name)&&!/(^|\/)(__MACOSX|\.)/.test(f.name)});
+      files=Object.entries(z).map(([n,b])=>[n.split("/").pop(),new TextDecoder().decode(b)]);if(!files.length)throw new Error("There are no CSV files in that zip.")}
+    else files=[[file.name,await file.text()]];
+    const NM={w:"weight",wa:"waist",bf:"body fat",st:"steps",sl:"sleep",hr:"resting heart rate",pr:"protein",ae:"active calories",wo:"workout minutes",ce:"calories eaten"};
+    const days=new Set(),seen=new Set(),out=[],errs=[];let bad=0;
+    files.forEach(([n,t])=>{const r=importCSVText(n,t);if(r.err){errs.push(r.err);return}
+      if(r.sets){const s=r.sets;out.push(`Added ${s.added} ${r.app==="Imported"?"":r.app+" "}workout${s.added===1?"":"s"}`+(s.skip?`, skipped ${s.skip} already in your history`:"")+"."+(s.unk.length?` ${s.unk.length} exercise name${s.unk.length>1?"s":""} didn't match this app's list, so ${s.unk.length>1?"they're":"it's"} kept as written without progress tracking: ${s.unk.slice(0,4).join(", ")}${s.unk.length>4?"…":""}.`:""));bad+=s.bad;return}
+      r.days.forEach(x=>days.add(x));r.seen.forEach(x=>seen.add(x));bad+=r.bad});
+    if(days.size)out.unshift(`Imported ${days.size} day${days.size>1?"s":""} of ${[...seen].map(f=>NM[f]).join(", ")}.`);
+    if(bad)out.push(`Skipped ${bad} row${bad>1?"s":""} without a readable past date.`);
+    if(!out.length)throw new Error(errs.length?errs.join(" ")+" Name columns like Date, Weight, Waist, Body fat, Steps, Sleep, Resting HR, Active calories, Protein or Workout minutes.":"Check that the file has dates and numbers.");
+    st.textContent=out.join(" ");
+    renderLog();renderToday();toast("Import finished.");
   }catch(e){st.textContent="Import failed: "+(e.message||e)}
 }
 $("cfile").addEventListener("change",ev=>{const f=ev.target.files[0];ev.target.value="";if(f)importCSV(f)});
@@ -1587,7 +1674,7 @@ function makeDemo(){
 /* ---------- coach ---------- */
 const CQ=["Review my week","What weights should I use next session?","Am I on track for my goal?","Short on time today. What should I prioritize?","How should I adjust my nutrition?"];
 let chat=ls.get("coach")||[],busy=false,ctrl=null,sampleFn=null,sampleOk=null;
-const FMAP={weight:"w",waist:"wa",neck:"ne",body_fat:"bf",sleep:"sl",steps:"st",resting_hr:"hr",protein:"pr",active_calories:"ae",workout_minutes:"wo"};
+const FMAP={weight:"w",waist:"wa",neck:"ne",body_fat:"bf",sleep:"sl",steps:"st",resting_hr:"hr",protein:"pr",active_calories:"ae",calories_eaten:"ce",workout_minutes:"wo"};
 function mdx(t){
   const e=esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
   let out="",inList=false;
@@ -1621,7 +1708,7 @@ function coachContext(){
   const wa=series("wa"),bf=bfSeries();
   L.push(wa.length?`Waist: latest ${wa[wa.length-1][1]} in on ${wa[wa.length-1][2]}; 30 days ago ${nearVal(wa,30)??"n/a"}; first ${wa[0][1]} on ${wa[0][2]}.`:"Waist: not logged.");
   if(bf.length)L.push(`Body fat: latest ${bf[bf.length-1][1]}%${bf[bf.length-1][3]?" (US Navy estimate)":""}.`);
-  const avgs=[["st","steps"],["sl","sleep h"],["hr","resting HR bpm"],["pr","protein g"],["ae","active kcal"]].map(([f,n])=>{const a=avgOf(f,7),b=avgOf(f,30);return a==null&&b==null?null:`${n}: 7-day ${a==null?"n/a":Math.round(a*10)/10}, 30-day ${b==null?"n/a":Math.round(b*10)/10}`}).filter(Boolean);
+  const avgs=[["st","steps"],["sl","sleep h"],["hr","resting HR bpm"],["pr","protein g"],["ce","calories eaten kcal"],["ae","active kcal"]].map(([f,n])=>{const a=avgOf(f,7),b=avgOf(f,30);return a==null&&b==null?null:`${n}: 7-day ${a==null?"n/a":Math.round(a*10)/10}, 30-day ${b==null?"n/a":Math.round(b*10)/10}`}).filter(Boolean);
   L.push(avgs.length?"Daily averages: "+avgs.join("; ")+".":"Steps, sleep, heart rate and protein: no data yet (log them or import Apple Health).");
   L.push("Note: reps per set are logged when the user taps sets; older sessions may have weight only.");
   return L.join("\n");
