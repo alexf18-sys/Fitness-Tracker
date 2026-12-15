@@ -4,7 +4,10 @@ const ok=(c,m)=>{if(!c){console.log('ERR check failed: '+m);process.exitCode=1}}
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();
 const c=await b.newContext({...devices['iPhone 13'],colorScheme:'dark',deviceScaleFactor:1});const p=await c.newPage();
 p.on('pageerror',e=>console.log('ERR',e.message));
-await p.goto(APP);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('prefs','{"sex":"m","days":[1,1,1,1,1,1,1]}');localStorage.setItem('w','{"squat":185}')});await p.reload();await p.waitForTimeout(500);
+await p.goto(APP);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('prefs','{"sex":"m","days":[1,1,1,1,1,1,1]}');localStorage.setItem('w','{"squat":185}');
+  /* last week ended on Pull, so the session queue puts Legs A (with squat) next, whatever today's weekday */
+  const t=new Date(),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7-7),f=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  localStorage.setItem('wk-'+f(m),JSON.stringify({days:[1,1,1,1,1,1,1],done:{PA:f(m),PL:f(new Date(m.getTime()+864e5))},t:60}))});await p.reload();await p.waitForTimeout(500);
 const names=()=>p.$$eval('#list .ex',a=>a.map(x=>x.querySelector('h3').textContent+' ['+x.querySelector('.mach').textContent+']').join('\n  '));
 console.log('gym\n ',await names(),'\n  smeta:',await p.textContent('#smeta'));
 await p.click('[data-where="home"]');await p.waitForTimeout(300);console.log('home\n ',await names(),'\n  smeta:',await p.textContent('#smeta'));

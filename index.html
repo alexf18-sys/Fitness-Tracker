@@ -1855,7 +1855,10 @@ function avg7(pts){return pts.map((p,i)=>{const lo=p[0]-6*864e5;let s=0,n=0;for(
 function sched(){
   const n=Wk.days.filter(Boolean).length,sp=splitFor(n),ids=Object.keys(Wk.done);
   const need=Math.max(0,n-ids.length);
-  const rem=sp.filter(id=>!Wk.done[id]).slice(0,need);
+  /* Sessions form one queue across weeks: start after the last session finished before this week. */
+  let last=null,ld="";Object.entries(WD()).forEach(([k,w])=>{if(k>=wkKey)return;Object.entries((w&&w.done)||{}).forEach(([id,d])=>{if(sp.includes(id)&&d>=ld){ld=d;last=id}})});
+  const st=last?(sp.indexOf(last)+1)%sp.length:0;
+  const rem=[...sp.slice(st),...sp.slice(0,st)].filter(id=>!Wk.done[id]).slice(0,need);
   const dd=new Set(Object.values(Wk.done).map(dayIdx));
   const slots=[],missed=[],free=[];
   for(let i=0;i<7;i++){if(Wk.days[i]&&!dd.has(i))(i<ti?missed:slots).push(i);if(!Wk.days[i]&&i>ti)free.push(i)}
@@ -2492,7 +2495,7 @@ function makeDemo(){
 }
 
 /* ---------- coach ---------- */
-const CQ=["Review my week","What weights should I use next session?","Am I on track for my goal?","Short on time today. What should I prioritize?","How should I adjust my nutrition?"];
+const CQ=["Review my week","What weights should I use next session?","Am I on track for my goal?","Short on time today. What should I prioritize?"];
 let chat=ls.get("coach")||[],busy=false,ctrl=null,sampleFn=null,sampleOk=null;
 const FMAP={weight:"w",waist:"wa",neck:"ne",body_fat:"bf",sleep:"sl",steps:"st",resting_hr:"hr",protein:"pr",active_calories:"ae",calories_eaten:"ce",workout_minutes:"wo"};
 function mdx(t){
@@ -2530,6 +2533,7 @@ function coachContext(){
   if(bf.length)L.push(`Body fat: latest ${bf[bf.length-1][1]}%${bf[bf.length-1][3]?" (US Navy estimate)":""}.`);
   const avgs=[["st","steps"],["sl","sleep h"],["hr","resting HR bpm"],["pr","protein g"],["ce","calories eaten kcal"],["ae","active kcal"]].map(([f,n])=>{const a=avgOf(f,7),b=avgOf(f,30);return a==null&&b==null?null:`${n}: 7-day ${a==null?"n/a":Math.round(a*10)/10}, 30-day ${b==null?"n/a":Math.round(b*10)/10}`}).filter(Boolean);
   L.push(avgs.length?"Daily averages: "+avgs.join("; ")+".":"Steps, sleep, heart rate and protein: no data yet (log them or import Apple Health).");
+  if(avgOf("pr",30)==null&&avgOf("ce",30)==null)L.push("Diet: no food or protein data is logged. Do not estimate or assume what the user eats. If asked about diet, say there is no data, give general guidance only, and judge progress from weight, waist and lifts.");
   L.push("Note: reps per set are logged when the user taps sets; older sessions may have weight only.");
   return L.join("\n");
 }
@@ -2649,6 +2653,8 @@ function finish(){
   Wk.log={...(Wk.log||{}),[id]:{d:today,w:logW,r:logR,...(dur?{min:dur}:{}),...(cmin?{c:cmin}:{})}};ED=null;
   if(!Wk.days[ti]){const fut=Object.keys(s.map).map(Number).filter(d=>d>ti);const mv=slot!=null&&+slot>ti?+slot:fut[fut.length-1];if(mv!=null)Wk.days[mv]=0;Wk.days[ti]=1}
   pick=null;saveWk();clearInterval(tid);$("tm").classList.remove("on");
+  list(id).forEach(e=>{if(sug.some(x=>x.id===e.id)||!stuck(e))return;const w=wOf(e),to=r5(w*.9);if(to<w)sug.push({id:e.id,n:e.n,u:e.u||"lb",from:w,to,why:"Same weight 3 sessions without more reps, so one lighter week to build back up"})});
+  sug.forEach(x=>W[x.id]=x.to);if(sug.length)saveW();
   const n=sched();renderToday();window.scrollTo({top:0,behavior:"smooth"});
   showSum(id,{dur,sets,vol,best,sug,next:n.rem[0]?"Next up: "+SES[n.rem[0]].n+".":"That's every session this week."});
 }
@@ -2657,11 +2663,11 @@ function showSum(id,o){SUG=o.sug;const st=[[o.dur??"–","minutes"],[o.sets,"set
   $("sum").innerHTML=`<h2>${esc(SES[id].n)} done</h2><p class="sub" style="margin:4px 0 0">${esc(o.next)}</p>
 <div class="sst">${st.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>
 ${o.best.length?`<h3>New bests</h3><ul class="dl">${o.best.map(b=>`<li>🏆 <span><b>${esc(b[0])}</b><small>${esc(b[1])}</small></span></li>`).join("")}</ul>`:""}
-<h3>Next time</h3>${o.sug.length?`<div class="dl">${o.sug.map((x,i)=>`<label><input type="checkbox" id="sg${i}" checked><span><b>${esc(x.n)}</b>: ${x.from} → ${x.to} ${esc(x.u)}<small>${esc(x.why)}</small></span></label>`).join("")}</div>`
+<h3>Next time</h3>${o.sug.length?`<ul class="dl">${o.sug.map((x,i)=>`<li><span><b>${esc(x.n)}</b>: ${x.from} → ${x.to} ${esc(x.u)}<small>${esc(x.why)}</small></span><button class="lnk" data-sundo="${i}">Undo</button></li>`).join("")}</ul>`
   :`<p class="sub" style="margin:0">Keep the same weights and try to beat your reps on each set.</p>`}
-<div class="acts">${o.sug.length?`<button class="sb" id="sumx">Not now</button><button class="pb" id="sumsave">Save new weights</button>`:`<button class="pb" id="sumx">Done</button>`}</div>`;
+<div class="acts"><button class="pb" id="sumx">Done</button></div>`;
   $("sum").showModal()}
-function applySum(){const ch=SUG.filter((x,i)=>$("sg"+i).checked);ch.forEach(x=>W[x.id]=x.to);if(ch.length)saveW();$("sum").close();renderToday();toast(ch.length?ch.length+" weight"+(ch.length>1?"s":"")+" updated for next time.":"Weights unchanged.")}
+function undoSug(b){const x=SUG[+b.dataset.sundo];if(!x)return;W[x.id]=x.from;saveW();b.replaceWith(Object.assign(document.createElement("small"),{textContent:"Kept "+x.from}));renderToday();toast(x.n+" stays at "+x.from+" "+x.u+".")}
 /* ---------- other (off-plan) workouts: stored in the week doc as x:[...] ---------- */
 const OTY={run:"Run",cyc:"Cycling",swim:"Swimming",hike:"Hike or walk",class:"Class (spin, HIIT, yoga…)",sport:"Sport",lift:"Weights, own routine",other:"Other"};
 const OCARD=new Set(["run","cyc","swim","hike","class","sport"]);
@@ -2924,7 +2930,7 @@ document.addEventListener("click",ev=>{
   if(d.bar&&id){G.set("bar",+d.bar);openWarm(id,WU);return}
   if(t.id==="ssb"){prefs.ss=!prefs.ss||undefined;put("prefs",prefs);ED=null;renderToday();toast(prefs.ss?"Supersets on: accessories are paired. Do one set of each, then rest.":"Supersets off.",7000);return}
   if(d.sty){prefs.strat=d.sty;put("prefs",prefs);ED=null;renderToday();toast({lift:"Lifting: +1 set on main lifts, no cardio.",bal:"Balanced: lifting plus a 10–15 min cardio finisher.",cardio:"Cardio: fewer accessories, 20–30 min cardio block."}[d.sty],8000);return}
-  if(t.id==="sumsave"){applySum();return}
+  if(t.dataset.sundo){undoSug(t);return}
   if(t.id==="sumx"){$("sum").close();return}
   if(t.id==="swx"){$("swd").close();return}
   if(d.d&&id){const e=list(id).find(x=>x.id===d.d),u=e.u||"";const step=/each|assist/.test(u)?5:(e.w>=150?10:5);
